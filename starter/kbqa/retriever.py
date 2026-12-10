@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import Optional
 
 from .entities import wants_historical
+from .evidence import Evidence, rerank
 from .index import BM25Index, load_index
 from .sanitize import sanitize
 from .tokenizer import content_tokens, tokenize
@@ -27,9 +29,8 @@ DOC_PRIOR = 0.35
 ALIAS_DOC_PENALTY = 0.5
 #: 周报、纪要里的数字是人工估的，问数字的时候给它们降点权。
 ESTIMATE_DOC_PENALTY = 0.7
-#: top-k 里一篇文档最多占一格：多留几篇不同的文档，比同一篇留两段有用；
-#: 回答需要更多段落时另外按 doc_id 取。
-MAX_CHUNKS_PER_DOC = 1
+# Keep a second supporting section competitive while favouring source diversity.
+REPEATED_DOC_DISCOUNT = 0.7
 
 
 @dataclass
@@ -92,6 +93,7 @@ class Retriever:
     def __init__(self, index: BM25Index, today: date) -> None:
         self.index = index
         self.today = today
+        self._evidence = [Evidence.read(c) for c in index.chunks]
         self._effective_to: dict[str, Optional[str]] = {}
         self._in_chain: set[str] = set()
         for doc_id, meta in index.docs_meta.items():
@@ -192,10 +194,8 @@ class Retriever:
         return 1.6 if meta.get("superseded_by") else 0.8
 
     def _store_concepts(self, query: str) -> list[str]:
-        import re
-
         found = []
-        for code in re.findall(r"\bs\d{2}\b", query.lower()):
+        for code in re.findall(r"(?<![a-z0-9])s\d{2}(?![a-z0-9])", query.lower()):
             canonical = self.index.aliases.by_store_code(code)
             if canonical:
                 found.append(canonical)
@@ -239,6 +239,15 @@ class Retriever:
         fill_from_index: bool = False,
     ) -> SearchResult:
         as_of = as_of or self.today
+        if year is None:
+            years = {int(y) for y in re.findall(r"(?<!\d)(20\d{2})\s*年", query)}
+            if "今年" in query or "本年" in query:
+                years.add(as_of.year)
+            if "去年" in query:
+                years.add(as_of.year - 1)
+            # A comparison needs both years. Do not suppress either side.
+            if len(years) == 1:
+                year = years.pop()
         if historical is None:
             # `/api/retrieve` 没有规划器，问句里的“旧口径/以前”只能在这里认。
             historical = wants_historical(query)
@@ -258,6 +267,9 @@ class Retriever:
         concepts, expansions = self._concept_scores(query, allowed)
         for position, score in concepts.items():
             scores[position] = scores.get(position, 0.0) + score
+        scores = rerank(
+            query, self.index.chunks, self._evidence, allowed, scores, self.index.aliases.source_doc
+        )
         best_of_doc: dict[str, float] = {}
         for position, score in scores.items():
             doc_id = self.index.chunks[position].doc_id
@@ -276,50 +288,24 @@ class Retriever:
             )
         adjusted.sort(key=lambda item: (-item[0], item[1]))
 
-        hits: list[Hit] = []
-        taken: set[int] = set()
-        per_doc: dict[str, int] = {}
+        occurrences = {}
+        diverse = []
         for score, position in adjusted:
-            chunk = self.index.chunks[position]
-            if per_doc.get(chunk.doc_id, 0) >= MAX_CHUNKS_PER_DOC:
-                continue
-            per_doc[chunk.doc_id] = per_doc.get(chunk.doc_id, 0) + 1
-            taken.add(position)
-            hits.append(self._hit(position, score, filtered))
-            if len(hits) >= top_k:
-                break
+            doc_id = self.index.chunks[position].doc_id
+            previous = occurrences.get(doc_id, 0)
+            score *= REPEATED_DOC_DISCOUNT ** previous
+            occurrences[doc_id] = previous + 1
+            diverse.append((score, position))
+        diverse.sort(key=lambda item: (-item[0], item[1]))
+        hits = [self._hit(pos, score, filtered) for score, pos in diverse[:top_k]]
 
-        # 契约 §4：索引里的片段够的时候必须恰好给 top_k 条。
-        # 每篇文档只占一格的规则、以及“一个词都没命中”的片段，都可能让结果不足，
-        # 这里按分数从高到低补齐；补上的标成 padded，问答链路不会拿它们作答。
+        # Zero-score padding is deterministic and never used as answer evidence.
         if len(hits) < top_k:
-            scored = {position for _, position in adjusted}
-            remaining = [(score, position) for score, position in adjusted if position not in taken]
-            # 一个词都没命中的片段用来垫最后几格：每篇文档先出一段，
-            # 同一篇连着占满几格没什么意义。
-            unscored: dict[str, list[int]] = {}
-            for position in sorted(allowed):
-                if position in taken or position in scored:
-                    continue
-                unscored.setdefault(self.index.chunks[position].doc_id, []).append(position)
-            while any(unscored.values()):
-                for positions in unscored.values():
-                    if positions:
-                        remaining.append((0.0, positions.pop(0)))
-            # Only the public retrieval endpoint requires the full index as a
-            # last resort. Never promote excluded versions to answering evidence.
-            if fill_from_index and len(hits) + len(remaining) < top_k:
-                remaining.extend(
-                    (0.0, pos) for pos in range(len(self.index.chunks)) if pos not in allowed
-                )
-            for score, position in remaining:
-                if len(hits) >= top_k:
-                    break
-                taken.add(position)
-                hits.append(self._hit(position, score, filtered, padded=True))
-            # 契约 §4 还要求“按相关性从高到低”：补齐之后整体再排一次。
-            # 每篇文档只占一格是挑片段的规则，不是排序的规则。
-            hits.sort(key=lambda hit: -hit.score)
+            remaining = sorted(allowed.difference(scores))
+            if fill_from_index:
+                remaining.extend(pos for pos in range(len(self.index.chunks)) if pos not in allowed)
+            for pos in remaining[:top_k - len(hits)]:
+                hits.append(self._hit(pos, 0.0, filtered, padded=True))
 
         return SearchResult(
             hits=hits,
