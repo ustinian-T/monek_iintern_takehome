@@ -6,7 +6,7 @@ import re
 import unicodedata
 
 #: 分词规则变了，索引缓存必须失效。
-TOKENIZER_VERSION = "tokenizer-4"
+TOKENIZER_VERSION = "tokenizer-6"
 
 #: 中文里几乎不携带信息的字。只用在“查询覆盖率”上，索引照常保留全部词。
 STOP_CHARS = frozenset(
@@ -63,13 +63,50 @@ def calendar_terms(text: str) -> set[str]:
     ):
         if any(word in text for word in patterns):
             terms.add("first:" + period)
+    # 口语问下个月，制度常写次月。保留相对含义，不能把常规制度限定在某个年份。
+    if any(word in text for word in ("次月", "下月", "下个月")):
+        terms.add("relative:next-month")
     return terms
+
+
+_CHINESE_NUMBER = re.compile(r"[零〇一二两三四五六七八九十百千]+")
+_DIGITS = {c: i for i, c in enumerate("零一二三四五六七八九")}
+_DIGITS.update({"两": 2, "〇": 0})
+
+
+def written_numbers(text: str) -> set[str]:
+    """补充常用中文整数写法，原词仍保留。避免把普通单字一、两当成金额。"""
+    numbers = set()
+    for raw in _CHINESE_NUMBER.findall(text):
+        if not any(unit in raw for unit in "十百千"):
+            continue
+        total, digit, previous = 0, None, 10000
+        for char in raw:
+            if char in _DIGITS:
+                digit = _DIGITS[char]
+                continue
+            unit = {"十": 10, "百": 100, "千": 1000}[char]
+            if unit >= previous:
+                break
+            total += (digit if digit is not None else 1) * unit
+            digit, previous = None, unit
+        else:
+            numbers.add(str(total + (digit or 0)))
+    return numbers
+
+
+def month_terms(text: str) -> set[str]:
+    # 只问月份时也需要匹配标题中的阿拉伯数字。单独建词，不把月份当成精确日期。
+    months = re.findall(r"([0-9一二三四五六七八九十]{1,2})\s*月", text)
+    months.extend(re.findall(r"(?<!\d)\d{4}[-/](\d{1,2})[-/]\d{1,2}(?!\d)", text))
+    return {f"month:{n}" for raw in months if 1 <= (n := _calendar_number(raw)) <= 12}
 
 
 def tokenize(text: str) -> list[str]:
     """连续汉字取单字和相邻双字，保留英文词、编号和小数。"""
+    # 同时保留原始词与等价词，避免中文数字或日期归一后丢失原文匹配机会。
     text = normalise(text)
-    tokens = sorted(calendar_terms(text))
+    tokens = sorted(calendar_terms(text) | written_numbers(text) | month_terms(text))
     for run in _RUN.findall(text):
         if run.isascii():
             tokens.append(run)

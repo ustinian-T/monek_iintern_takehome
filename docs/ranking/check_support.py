@@ -12,10 +12,7 @@ sys.path.insert(0, str(ROOT / "starter"))
 from kbqa.service import Service  # noqa: E402
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("output", type=Path)
-    args = parser.parse_args()
+def cases():
     # Keep labels outside the application. A corpus or chunking change requires a fresh review.
     labels = {
         fields[0]: fields[1:]
@@ -41,14 +38,25 @@ def main():
             if group == "public":
                 jobs.append(("paraphrase", q["id"], variants[q["id"]]))
     if not jobs or {i for _, i, _ in jobs} != set(labels):
-        parser.error("Question IDs changed. Review the support labels before running.")
-    service = Service()
+        raise ValueError(
+            "Question IDs changed. Review the support labels before running."
+        )
+    return jobs, labels
+
+
+def check(retrieve, mapping=None):
+    # 换库只在评分端同步人工标注编号，检索函数仅接收问题和条数。
+    mapping = mapping or {}
+    jobs, labels = cases()
     rows = []
     for group, ident, query in jobs:
-        hits = service.retrieve(query, 5)["results"]
+        hits = retrieve(query)
         # Zero-score fallback is required by the API but cannot prove that a query matched.
         ids = [h["chunk_id"] for h in hits if h["score"] > 0 and h["text"].strip()]
-        needed = labels[ident]
+        needed = []
+        for pattern in labels[ident]:
+            doc, suffix = pattern.split("#")
+            needed.append(mapping.get(doc, doc) + "#" + suffix)
         first = bool(ids and any(fnmatchcase(ids[0], p) for p in needed))
         missing = [p for p in needed if not any(fnmatchcase(i, p) for i in ids)]
         rows.append(
@@ -63,6 +71,15 @@ def main():
                 passed=first and not missing,
             )
         )
+    return rows
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    service = Service()
+    rows = check(lambda query: service.retrieve(query, 5)["results"])
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf8"

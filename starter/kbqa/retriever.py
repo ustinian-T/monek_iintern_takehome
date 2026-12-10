@@ -93,6 +93,7 @@ class Retriever:
     def __init__(self, index: BM25Index, today: date) -> None:
         self.index = index
         self.today = today
+        # 每次加载索引只提取一次证据，避免每个请求反复扫描整库正文。
         self._evidence = [Evidence.read(c) for c in index.chunks]
         self._effective_to: dict[str, Optional[str]] = {}
         self._in_chain: set[str] = set()
@@ -191,10 +192,13 @@ class Retriever:
         if not historical:
             return 1.0
         meta = self.index.docs_meta.get(doc_id, {})
-        return 1.6 if meta.get("superseded_by") else 0.8
+        # 已明确追问旧版时，让版本链中已被取代的材料优先于重复描述旧规则的现行文本。
+        # 无版本链的档案仍可参加排序，历史问题不能一律过滤掉现行文件。
+        return 2.4 if meta.get("superseded_by") else 0.8
 
     def _store_concepts(self, query: str) -> list[str]:
         found = []
+        # 中文也是正则单词字符，普通单词边界会漏掉紧挨汉字的门店编号。
         for code in re.findall(r"(?<![a-z0-9])s\d{2}(?![a-z0-9])", query.lower()):
             canonical = self.index.aliases.by_store_code(code)
             if canonical:
@@ -286,8 +290,24 @@ class Retriever:
                     position,
                 ),
             )
+        # 明确查旧制度时，现行版本可能逐字复述提问。仅在同一替代链中
+        # 有匹配旧段时限制后继分数，保留现行文本供对照，不影响无关文档。
+        if historical:
+            limits = {}
+            for score, pos in adjusted:
+                old = self.index.chunks[pos].doc_id
+                successor = self.index.docs_meta[old].get("superseded_by")
+                ends = self._effective_to.get(old)
+                if successor and ends and ends <= as_of.isoformat():
+                    limits[successor] = max(limits.get(successor, 0.0), score * 0.9)
+            adjusted = [
+                (min(score, limits.get(self.index.chunks[pos].doc_id, score)), pos)
+                for score, pos in adjusted
+            ]
         adjusted.sort(key=lambda item: (-item[0], item[1]))
 
+        # 先对同篇后续片段递减权重，再统一排序截取。复合问题能保留第二段，
+        # 改变 top_k 也不会改变已经展示的前缀。
         occurrences = {}
         diverse = []
         for score, position in adjusted:
@@ -299,7 +319,7 @@ class Retriever:
         diverse.sort(key=lambda item: (-item[0], item[1]))
         hits = [self._hit(pos, score, filtered) for score, pos in diverse[:top_k]]
 
-        # Zero-score padding is deterministic and never used as answer evidence.
+        # 先用有效版本补齐。只有公开接口还缺结果时才补其他版本，零分不参与问答。
         if len(hits) < top_k:
             remaining = sorted(allowed.difference(scores))
             if fill_from_index:

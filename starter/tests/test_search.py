@@ -1,3 +1,5 @@
+"""用临时文件覆盖加载、换库和真实排序，避免固定检索替身遮住回归。"""
+
 from datetime import date
 
 import pytest

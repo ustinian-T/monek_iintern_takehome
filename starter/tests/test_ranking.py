@@ -234,3 +234,9 @@ def test_history_prefers_retired_rule(tmp_path):
     }
     assert "补录" in search(tmp_path, docs, "按以前的规定费用空着如何处理")[0].text
     assert "直接排除" in search(tmp_path, docs, "现在费用空着如何处理")[0].text
+
+@pytest.mark.parametrize("month", ["三月", "3 月", "３月"])
+def test_month_only_matches_title(tmp_path, month):
+    # 没有具体日号时，也应区分同名的不同月份通知。
+    docs = {811: "# 2 月采购公告\n调价明细甲", 812: "# 3 月采购公告\n调价明细乙"}
+    assert "明细乙" in search(tmp_path, docs, month + "采购公告")[0].text
