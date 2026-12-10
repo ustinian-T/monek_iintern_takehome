@@ -1,0 +1,31 @@
+FAILED tests/test_review_chat.py::test_store_code_before_month_keeps_the_month[S02 7 \u6708\u5356\u4e86\u591a\u5c11\u4efd\uff1f-expected0]
+FAILED tests/test_review_chat.py::test_store_code_before_month_keeps_the_month[S02 7\u6708\u7684\u51c0\u8425\u4e1a\u989d\u662f\u591a\u5c11\uff1f-expected1]
+FAILED tests/test_review_chat.py::test_store_code_before_month_keeps_the_month[S02 6 \u6708 18 \u65e5\u7684\u8425\u4e1a\u989d-expected2]
+FAILED tests/test_review_chat.py::test_store_code_before_month_keeps_the_month[P06 7 \u6708\u5356\u4e86\u591a\u5c11-expected3]
+FAILED tests/test_review_chat.py::test_store_code_before_month_keeps_the_month[S01 6 \u6708\u7684\u8ba2\u5355\u6570-expected4]
+FAILED tests/test_review_chat.py::test_version_question_goes_to_the_handbook
+FAILED tests/test_review_chat.py::test_weather_question_is_not_a_follow_up - ...
+FAILED tests/test_review_chat.py::test_salary_question_is_refused - Assertion...
+FAILED tests/test_review_chat.py::test_allergen_question_answers_the_product_row
+FAILED tests/test_review_chat.py::test_staff_discount_question_answers_the_rate
+FAILED tests/test_review_cleaning.py::test_amount_negative_with_currency_in_front
+FAILED tests/test_review_cleaning.py::test_amount_with_thousands_separator - ...
+FAILED tests/test_review_cleaning.py::test_fullwidth_digits_are_normalised - ...
+FAILED tests/test_review_cleaning.py::test_duplicate_dimension_key_does_not_break_rebuild
+FAILED tests/test_review_cleaning.py::test_dimension_ids_are_normalised_in_clean_db
+FAILED tests/test_review_contract.py::test_retrieve_never_returns_empty_text
+FAILED tests/test_review_contract.py::test_clean_table_follows_source_changes_without_rebuild
+FAILED tests/test_review_contract.py::test_unexpected_errors_are_json_not_plain_text
+FAILED tests/test_review_contract.py::test_service_survives_corrupt_clean_table
+FAILED tests/test_review_kb_loading.py::test_txt_front_matter_is_parsed - Ass...
+FAILED tests/test_review_kb_loading.py::test_html_front_matter_is_parsed - As...
+FAILED tests/test_review_kb_loading.py::test_superseded_link_in_body_is_picked_up
+FAILED tests/test_review_kb_loading.py::test_html_title_is_not_truncated_at_hyphen
+FAILED tests/test_review_kb_loading.py::test_table_without_separator_keeps_every_row
+FAILED tests/test_review_kb_loading.py::test_single_row_table_is_not_dropped
+FAILED tests/test_review_kb_loading.py::test_duplicate_doc_id_prefers_the_current_version
+FAILED tests/test_review_kb_loading.py::test_unsupported_extension_is_reported
+FAILED tests/test_review_kb_loading.py::test_html_alias_table_is_parsed - Ass...
+FAILED tests/test_review_kb_loading.py::test_html_alias_table_bridges_english_query
+FAILED tests/test_review_retrieval.py::test_time_words_do_not_promote_the_superseded_document
+30 failed, 142 passed, 1 warning in 3.83s
