@@ -13,6 +13,7 @@ from typing import Optional
 from .aliases import AliasTable, build_alias_table
 from .chunker import CHUNKER_VERSION, Chunk, chunk_documents
 from .loader import Document, document_paths, load_knowledge_base
+from .storage import staged_file
 from .tokenizer import TOKENIZER_VERSION, tokenize
 
 INDEX_VERSION = "bm25-4"
@@ -22,6 +23,9 @@ B = 0.75
 
 def content_key(kb_dir: Path) -> str:
     """缓存键覆盖算法版本、相对路径和文件内容，改名或等长编辑也会失效。"""
+    # 空目录可以是合法输入，缺失目录通常意味着配置错误，不能覆盖旧索引。
+    if not kb_dir.is_dir():
+        raise FileNotFoundError(f"找不到知识库目录：{kb_dir}")
     digest = hashlib.sha256()
     digest.update(("%s|%s|%s\n" % (INDEX_VERSION, CHUNKER_VERSION, TOKENIZER_VERSION)).encode())
     for path in document_paths(kb_dir):
@@ -171,9 +175,17 @@ def build_index(kb_dir: Path) -> BM25Index:
 
 
 def save_index(index: BM25Index, path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as handle:
-        json.dump(index.to_json(), handle, ensure_ascii=False)
+    payload = index.to_json()
+    payload["checksum"] = _checksum(payload)
+    with staged_file(path) as pending:
+        with pending.open("w", encoding="utf-8") as handle:
+            json.dump(payload, handle, ensure_ascii=False)
+
+
+def _checksum(payload: dict) -> str:
+    # 来源哈希只能判断输入变化。另校验产物本身，发现仍能解析的缺段或误改。
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
 
 
 def load_index(kb_dir: Path, path: Path, rebuild: bool = False) -> BM25Index:
@@ -184,7 +196,10 @@ def load_index(kb_dir: Path, path: Path, rebuild: bool = False) -> BM25Index:
             with path.open(encoding="utf-8") as handle:
                 payload = json.load(handle)
             if isinstance(payload, dict) and payload.get("key") == key and payload.get("version") == INDEX_VERSION:
-                return BM25Index.from_json(payload)
+                # 老缓存没有摘要，走下方重建路径即可，无须手工删除。
+                checksum = payload.pop("checksum", None)
+                if checksum == _checksum(payload):
+                    return BM25Index.from_json(payload)
         except (ValueError, KeyError, TypeError):
             pass
     index = build_index(kb_dir)

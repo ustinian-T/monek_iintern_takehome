@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from datetime import date
+from threading import Lock
 from typing import Annotated, Any, Optional
 
 from fastapi import FastAPI, Query, Request
@@ -15,12 +16,16 @@ from .service import Service
 
 app = FastAPI(title="经营看板 + 问答服务", version="0.9.3")
 _service: Optional[Service] = None
+_startup_lock = Lock()
 
 
 def service() -> Service:
     global _service
+    # 同步端点由多个线程调用。仅首次构建串行，失败后释放锁，后续请求可重试。
     if _service is None:
-        _service = Service()
+        with _startup_lock:
+            if _service is None:
+                _service = Service()
     return _service
 
 

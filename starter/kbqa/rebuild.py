@@ -16,6 +16,9 @@ def main() -> int:
     started = time.perf_counter()
     print("数据目录：%s" % settings.data_dir)
     print("知识库目录：%s" % settings.kb_dir)
+    # 提前发现知识库路径错误，避免已经更新账本才发现第二个输入缺失。
+    if not settings.kb_dir.is_dir():
+        raise FileNotFoundError(f"找不到知识库目录：{settings.kb_dir}")
     report = build_clean_db(settings.source_db, settings.clean_db)
     print("清洗完成：%s" % json.dumps(report.as_dict(), ensure_ascii=False))
     # 缓存还有效就不用重算，省几秒。

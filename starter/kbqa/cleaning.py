@@ -11,6 +11,8 @@ from decimal import Decimal, DecimalException, ROUND_HALF_UP
 from pathlib import Path
 from typing import Iterable, Optional
 
+from .storage import staged_file
+
 #: KB-001 §2.2 接受的三种日期格式。第三种是旧 POS 导出，**日在前**。
 _ISO = re.compile(r"^(\d{4})-(\d{1,2})-(\d{1,2})$")
 _SLASH = re.compile(r"^(\d{4})/(\d{1,2})/(\d{1,2})$")
@@ -107,7 +109,8 @@ class CleaningReport:
 
 def open_readonly(path: Path) -> sqlite3.Connection:
     """只读连接。"""
-    conn = sqlite3.connect("file:%s?mode=ro" % path.as_posix(), uri=True)
+    # 让井号、百分号和空格按路径字符传给 SQLite，避免 URI 被截断。
+    conn = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -182,6 +185,9 @@ def build_clean_db(source: Path, target: Path) -> CleaningReport:
     """从只读的源库重建清洗表。返回清洗台账，供 `/api/health` 与数据质量面板使用。"""
     if not source.exists():
         raise FileNotFoundError("找不到源数据库：%s" % source)
+    # 配错输出路径也不能覆盖原始 POS。samefile 同时检查硬链接。
+    if target.exists() and source.samefile(target):
+        raise ValueError("清洗输出不能与原始数据库相同")
     src = open_readonly(source)
     try:
         stores = [tuple(r) for r in src.execute("SELECT store_id, store_name, category, district FROM stores")]
@@ -199,9 +205,13 @@ def build_clean_db(source: Path, target: Path) -> CleaningReport:
     finally:
         src.close()
 
-    target.parent.mkdir(parents=True, exist_ok=True)
-    if target.exists():
-        target.unlink()
+    # 维表冲突或磁盘写入失败时仍保留旧库，避免服务读到只建了一半的表。
+    with staged_file(target) as pending:
+        _write_clean_db(pending, source, stores, products, rows, report)
+    return report
+
+
+def _write_clean_db(target, source, stores, products, rows, report):
     out = sqlite3.connect(target)
     try:
         out.executescript(_SCHEMA)
@@ -216,4 +226,3 @@ def build_clean_db(source: Path, target: Path) -> CleaningReport:
         out.commit()
     finally:
         out.close()
-    return report
