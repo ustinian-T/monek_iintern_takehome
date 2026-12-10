@@ -168,7 +168,8 @@ def chunk_document(document: Document) -> list[Chunk]:
         if kind == "table":
             flush()
             header_rows = [row for row in lines[:2]]
-            body_rows = lines[1:]
+            # 无分隔行时首行也是数据，单行表尤其不能跳过。
+            body_rows = lines
             header_cells: list[str] = []
             if len(lines) >= 2 and _TABLE_SEP.match(lines[1]):
                 header_cells = _split_row(lines[0])

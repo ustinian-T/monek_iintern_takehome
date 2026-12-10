@@ -66,7 +66,7 @@ NAME_WORDS = ("别名", "叫法", "叫什么", "又叫", "是不是一个", "同
 
 #: 问的是“过去那一版”的规定：这时必须把已废止的文档放回检索范围。
 HISTORICAL_WORDS = (
-    "旧口径", "老口径", "旧版", "老版", "上一版", "以前", "过去", "原来", "从前", "早先",
+    "旧口径", "老口径", "旧版", "老版", "上一版", 
     "之前的规定", "之前怎么", "当时的规定", "当时怎么", "废止", "作废", "被取代", "老政策", "旧政策",
 )
 
@@ -271,7 +271,10 @@ def expected_value_kind(text: str) -> Optional[str]:
 
 def wants_historical(text: str) -> bool:
     """问的是“以前那一版”吗。"""
-    return has_any(text, HISTORICAL_WORDS)
+    # 时间窗口也会出现“过去”，只有明确询问旧规定才解除版本过滤。
+    return has_any(text, HISTORICAL_WORDS) or bool(re.search(
+        r"(?:以前|过去|原来|从前|早先)(?:的|那一版的?)?(?:规定|口径|政策|规则|版本|手册|怎么规定)", text
+    ))
 
 
 def is_abnormal(text: str) -> bool:

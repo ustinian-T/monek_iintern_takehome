@@ -12,11 +12,12 @@ from typing import Optional
 
 from .aliases import AliasTable, build_alias_table
 from .chunker import CHUNKER_VERSION, Chunk, chunk_documents
-from .loader import Document, document_paths, load_knowledge_base
+from .sanitize import sanitize
+from .loader import SUPPORTED_SUFFIXES, Document, document_paths, load_knowledge_base
 from .storage import staged_file
 from .tokenizer import TOKENIZER_VERSION, tokenize
 
-INDEX_VERSION = "bm25-4"
+INDEX_VERSION = "bm25-5"
 K1 = 1.5
 B = 0.75
 
@@ -32,7 +33,9 @@ def content_key(kb_dir: Path) -> str:
         name = path.relative_to(kb_dir).as_posix().encode()
         digest.update(len(name).to_bytes(8, "big"))
         digest.update(name)
-        digest.update(hashlib.sha256(path.read_bytes()).digest())
+        # 附件只影响告警，路径已参与哈希，无需读二进制内容。
+        if path.suffix.lower() in SUPPORTED_SUFFIXES:
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
     return digest.hexdigest()
 
 
@@ -168,7 +171,8 @@ class BM25Index:
 def build_index(kb_dir: Path) -> BM25Index:
     documents, warnings = load_knowledge_base(kb_dir)
     # 同篇的表格、前言和正文可能分别承载答案，按文档编号建字典会只剩最后一段。
-    chunks = chunk_documents(documents)
+    # 在计算补位容量前剔除净化后为空的片段，保留原文供命中时记录过滤原因。
+    chunks = [c for c in chunk_documents(documents) if sanitize(c.text)[0].strip()]
     docs_meta = {document.doc_id: document.meta() for document in documents}
     aliases = build_alias_table(documents)
     texts = {document.doc_id: document.text for document in documents}

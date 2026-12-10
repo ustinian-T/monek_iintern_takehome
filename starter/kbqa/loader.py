@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import html as html_module
 import re
 from dataclasses import dataclass, field
 from datetime import date
@@ -91,11 +90,23 @@ class _VisibleText(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
+        # 保留单元格边界，让别名解析和问答复用 Markdown 的表头规则。
+        self.row = None
+        self.first_row = True
         self._skip_depth = 0
         self.title = ""
         self._in_title = False
 
     def handle_starttag(self, tag, attrs):
+        if not self._skip_depth:
+            if tag == "table":
+                self.first_row = True
+            elif tag == "tr":
+                self.row = []
+            elif tag in ("th", "td") and self.row is not None:
+                self.row.append([])
+            elif tag in self.BLOCK and self.row:
+                self.row[-1].append(" ")
         if tag == "title":
             self._in_title = True
         if tag in self.SKIP:
@@ -104,6 +115,13 @@ class _VisibleText(HTMLParser):
             self.parts.append("\n")
 
     def handle_endtag(self, tag):
+        if tag == "tr" and self.row and not self._skip_depth:
+            cells = [" ".join("".join(cell).split()).replace("|", "｜") for cell in self.row]
+            self.parts.extend(["\n", "| " + " | ".join(cells) + " |", "\n"])
+            if self.first_row:
+                self.parts.extend(["|" + "---|" * len(cells), "\n"])
+                self.first_row = False
+            self.row = None
         if tag == "title":
             self._in_title = False
         if tag in self.SKIP and self._skip_depth:
@@ -115,7 +133,9 @@ class _VisibleText(HTMLParser):
         if self._in_title:
             self.title += data.strip()
             return
-        if self._skip_depth == 0 and data.strip():
+        if not self._skip_depth and self.row:
+            self.row[-1].append(data)
+        elif self._skip_depth == 0 and data.strip():
             self.parts.append(re.sub(r"[ \t]+", " ", data.strip()))
 
     def text(self) -> str:
@@ -226,16 +246,15 @@ def load_document(path: Path) -> Optional[Document]:
     suffix = path.suffix.lower()
     fmt = {".md": "md", ".markdown": "md", ".txt": "txt"}.get(suffix, "html")
 
-    meta: dict = {}
-    if fmt == "md":
-        meta, text = parse_front_matter(text)
-    elif fmt == "html":
+    # 导出格式会变，版本声明始终优先于从正文推断的值。
+    meta, text = parse_front_matter(text.replace("\r\n", "\n"))
+    if fmt == "html":
         parser = _VisibleText()
         parser.feed(text)
         parser.close()
-        html_title = html_module.unescape(parser.title)
         text = parser.text()
-        meta = {"title": html_title.split("-")[0].strip() or html_title}
+        # 连字符可能属于编号，HTMLParser 已解码实体。
+        meta.setdefault("title", parser.title.strip())
 
     # 文件名是 API 的稳定标识，复制文档后头部编号可能仍指向旧文件。
     match = _DOC_ID.match(path.name)
@@ -244,6 +263,11 @@ def load_document(path: Path) -> Optional[Document]:
     doc_id = match.group(1)
 
     declared = meta.get("stores")
+    if isinstance(declared, str):
+        declared = [declared.strip()]
+    # 只认明确指向本篇的被动声明，避免把引用的其他旧通知当成本篇。
+    link = re.search(r"本(?:通知|规定|文档|手册|政策|办法|公告|文件|制度)\s*已被\s*(KB-\d+)\s*(?:取代|替代|替换)", text)
+    successor = meta.get("superseded_by", link[1] if link and link[1] != doc_id else None)
     stores = declared or _sorted_unique(_STORE_CODE.findall(text))
     doc_type = str(meta.get("type") or "").strip()
     if not doc_type:
@@ -257,7 +281,7 @@ def load_document(path: Path) -> Optional[Document]:
         doc_type=doc_type,
         status=str(meta.get("status") or "现行").strip(),
         effective_from=_as_date(meta.get("effective_from")) or _effective_from_body(text),
-        superseded_by=(str(meta.get("superseded_by")).strip() if meta.get("superseded_by") else None),
+        superseded_by=str(successor).strip() if successor else None,
         stores=[s.upper() for s in stores],
         stores_explicit=bool(declared),
         updated_at=_as_date(meta.get("updated_at")),
@@ -280,7 +304,9 @@ def _guess_type(filename: str, text: str) -> str:
 def document_paths(kb_dir: Path):
     """加载器和缓存哈希共用遍历规则，防止新格式能加载却无法触发重建。"""
     for path in sorted(kb_dir.rglob("*")):
-        if path.is_file() and not path.name.startswith(".") and path.suffix.lower() in SUPPORTED_SUFFIXES:
+        if path.is_file() and not path.name.startswith(".") and (
+            path.suffix.lower() in SUPPORTED_SUFFIXES or _DOC_ID.match(path.name)
+        ):
             yield path
 
 
@@ -288,21 +314,28 @@ def load_knowledge_base(kb_dir: Path) -> tuple[list[Document], list[str]]:
     """加载整个知识库目录，返回（文档列表，告警列表）。"""
     documents: list[Document] = []
     warnings: list[str] = []
-    seen: dict[str, Path] = {}
+    seen: dict[str, Document] = {}
+
+    def priority(doc):
+        # 同号只能索引一份。优先现行，再比较日期，同分沿用稳定路径顺序。
+        current = not doc.superseded_by and doc.status not in {"废止", "已废止", "作废", "失效", "已失效", "历史"}
+        return current, doc.updated_at or doc.effective_from or date.min
+
     if not kb_dir.exists():
         return documents, ["知识库目录不存在：%s" % kb_dir]
     for path in document_paths(kb_dir):
+        if path.suffix.lower() not in SUPPORTED_SUFFIXES:
+            warnings.append("跳过不支持的格式：" + path.name)
+            continue
         document = load_document(path)
         if document is None:
             warnings.append("跳过没有 KB 编号的文件：%s" % path.name)
             continue
-        if document.doc_id in seen:
-            warnings.append(
-                "doc_id 重复：%s 同时出现在 %s 与 %s"
-                % (document.doc_id, seen[document.doc_id].name, path.name)
-            )
-            continue
-        seen[document.doc_id] = path
         warnings.extend(document.warnings)
-        documents.append(document)
-    return documents, warnings
+        old = seen.get(document.doc_id)
+        if old:
+            winner = max((old, document), key=priority)
+            warnings.append(f"doc_id 重复：{document.doc_id} {old.path.name} 与 {path.name}，保留 {winner.path.name}")
+            document = winner
+        seen[document.doc_id] = document
+    return list(seen.values()), warnings
