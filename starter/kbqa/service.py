@@ -89,7 +89,7 @@ class Service:
         `top_k` 大于索引里的片段总数时按总数封顶——这正是契约允许少给的那种情况。
         """
         wanted = max(1, min(int(top_k or 5), len(self.index.chunks) or 1))
-        result = self.retriever.search(query or "", top_k=wanted)
+        result = self.retriever.search(query or "", top_k=wanted, fill_from_index=True)
         return {"results": [hit.as_result() for hit in result.hits]}
 
     # -- 工具执行（live 模式下由模型驱动） ---------------------------------------
