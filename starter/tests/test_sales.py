@@ -51,7 +51,14 @@ def test_rejection_order():
         row(),
         row(),
     )
-    assert list(report.removed.values()) == [1] * 6
+    assert {k: v for k, v in report.removed.items() if v} == {
+        "1_unparseable_date": 1,
+        "2_empty_amount": 1,
+        "3_qty_le_zero": 1,
+        "4_store_not_in_stores": 1,
+        "5_product_not_in_products": 1,
+        "6_duplicate_row": 1,
+    }
     assert report.raw_rows == len(kept) + sum(report.removed.values())
     assert parse_date("25-07-2026").isoformat() == "2026-07-25"
 
@@ -190,7 +197,7 @@ def test_leap_formats(raw):
 def test_same_order_refund():
     rows, report = clean(row(), row(date="2026-07-01", amount="￥-38.00"))
     assert (report.kept_sales_rows, report.kept_refund_rows) == (1, 1)
-    assert rows[-1][1] == "2026-07-01" and rows[-1][-2:] == (-3800, 1)
+    assert rows[-1][1] == "2026-07-01" and (rows[-1][5], rows[-1][7]) == (-3800, 1)
 
 
 @pytest.mark.parametrize("route", ["summary", "daily"])

@@ -7,7 +7,7 @@ import re
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, DecimalException, ROUND_HALF_UP
 from pathlib import Path
 from typing import Iterable, Optional
 
@@ -17,7 +17,8 @@ _SLASH = re.compile(r"^(\d{4})/(\d{1,2})/(\d{1,2})$")
 _DAY_FIRST = re.compile(r"^(\d{1,2})-(\d{1,2})-(\d{4})$")
 
 #: KB-001 §2.3：去掉 `¥` 前缀与首尾空白后按数字解析。
-_CURRENCY = str.maketrans("", "", "¥￥ \t　")
+_NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)")
+_MAX_INT = 2**63 - 1
 
 REMOVAL_REASONS = (
     "1_unparseable_date",
@@ -26,17 +27,18 @@ REMOVAL_REASONS = (
     "4_store_not_in_stores",
     "5_product_not_in_products",
     "6_duplicate_row",
+    "zero_amount",
 )
 
 
 def normalise_id(value: Optional[str]) -> str:
     """KB-001 §2.1：去首尾空白并转大写。`s01`、`S01 `、` p06` 都是可恢复的写法。"""
-    return (value or "").strip().upper()
+    return str(value or "").strip().upper()
 
 
 def parse_date(value: Optional[str]) -> Optional[date]:
     """KB-001 §2.2：三种格式，`DD-MM-YYYY` 日在前。解析不了的返回 None。"""
-    text = (value or "").strip()
+    text = str(value or "").strip()
     if not text:
         return None
     for pattern, order in ((_ISO, "ymd"), (_SLASH, "ymd"), (_DAY_FIRST, "dmy")):
@@ -57,25 +59,31 @@ def parse_amount(value: Optional[str]) -> tuple[Optional[int], str]:
 
     KB-001 §2.3 与 §3.2：`¥38.00` 与 `38.00` 是同一个金额；空金额直接剔除，**不回填**。
     """
-    text = (value or "").translate(_CURRENCY)
+    text = "" if value is None else str(value).strip()
     if not text:
         return None, "empty"
+    if text.startswith(("¥", "￥")):
+        text = text[1:].strip()
+    if not _NUMBER.fullmatch(text):
+        return None, "bad"
     try:
-        cents = int((Decimal(text) * 100).to_integral_value())
-    except (InvalidOperation, ValueError):
+        cents = int((Decimal(text) * 100).to_integral_value(rounding=ROUND_HALF_UP))
+        if abs(cents) > _MAX_INT:
+            return None, "bad"
+    except (DecimalException, ValueError):
         return None, "bad"
     return cents, "ok"
 
 
 def parse_qty(value: Optional[str]) -> Optional[int]:
     """KB-001 §2.4：按整数解析。解析不了的按 0 处理，会被 §3.3 剔除。"""
-    text = (value or "").strip()
-    if not text:
+    text = "" if value is None else str(value).strip()
+    if not _NUMBER.fullmatch(text):
         return None
-    try:
-        return int(Decimal(text))
-    except (InvalidOperation, ValueError):
+    number = Decimal(text)
+    if number != number.to_integral_value() or abs(number) > _MAX_INT:
         return None
+    return int(number)
 
 
 @dataclass
@@ -137,13 +145,17 @@ def clean_rows(
         if product_id not in product_ids:
             report.removed["5_product_not_in_products"] += 1
             continue
-        order_id = (row["order_id"] or "").strip()
-        payment = (row["payment"] or "").strip()
+        order_id = str(row["order_id"] or "").strip()
+        payment = str(row["payment"] or "").strip()
         key = (order_id, day.isoformat(), store_id, product_id, qty, cents, payment)
-        if order_id in seen:
+        if cents == 0:
+            # KB-001 §4 and health count only positive sales and negative refunds.
+            report.removed["zero_amount"] += 1
+            continue
+        if key in seen:
             report.removed["6_duplicate_row"] += 1
             continue
-        seen.add(order_id)
+        seen.add(key)
         kept.append(key + (1 if cents < 0 else 0,))
     report.kept_rows = len(kept)
     report.kept_refund_rows = sum(1 for row in kept if row[-1])
