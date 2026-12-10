@@ -14,6 +14,8 @@ MARKERS = {"✓", "✔", "√", "有", "×", "✗", "—", "-", "无", "N/A"}
 #: 一句话里有没有“问句要的那种东西”。问句焦点是钱就找金额，是原因就找因果说明，
 #: 是时长就找“24 小时内”这类跨度，是商品就找真的写了商品名的句子。
 _CARRIES = {
+    "discount": re.compile(r"(?:\d+(?:\.\d+)?|[一二三四五六七八九半]+)\s*折"),
+    "stack": re.compile(r"叠加|同享|同用|同时使用|一起用"),
     "money": re.compile(r"[¥￥]\s*\d|(?:CNY|RMB|USD)\s*[\d,]|\d[\d,.]*\s*(?:元|块)"),
     "clock": re.compile(r"\d{1,2}\s*[:：]\s*\d{2}|\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}\s*月\s*\d{1,2}\s*[日号]"),
     "duration": re.compile(r"\d[\d,.]*\s*(?:小时|分钟|天|工作日|周|个月|年)"),
@@ -140,6 +142,12 @@ class DocFacts:
                 continue
             # 同样的覆盖率，短句子是更好的答案；标题与问句本身都不是答案。
             score = hit / total * (80.0 / (80.0 + max(len(unit.text), 24))) ** 0.5
+            # 精确命中表格中的实体时，数据行比泛泛介绍整张表的说明更有用。
+            if unit.kind == "table" and any(
+                len(cell.strip()) >= 2 and cell.strip().casefold() in query.casefold()
+                for cell in unit.text.strip("|").split("|")
+            ):
+                score *= 1.5
             if unit.kind == "heading":
                 score *= 0.5  # 标题几乎不会是答案本身
             if unit.text.rstrip().endswith(("？", "?")):

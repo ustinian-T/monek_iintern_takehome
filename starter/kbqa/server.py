@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import unicodedata
 from datetime import date
 from itertools import batched
@@ -10,7 +11,6 @@ from threading import Lock
 from typing import Annotated, Any, Optional
 
 from fastapi import FastAPI, Query, Request
-import logging
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints, field_validator

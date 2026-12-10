@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import logging
 import hashlib
-from contextlib import closing
 import json
+import logging
 import re
 import sqlite3
+from contextlib import closing
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal, DecimalException, ROUND_HALF_UP
@@ -62,7 +62,7 @@ def parse_date(value: Optional[str]) -> Optional[date]:
     return None
 
 
-def parse_amount(value: Optional[str]) -> tuple[Optional[int], str]:
+def parse_amount(value: Optional[str], *, report=None) -> tuple[Optional[int], str]:
     """返回 (分, 状态)。状态取值：`ok`、`empty`、`bad`。
 
     KB-001 §2.3 与 §3.2：`¥38.00` 与 `38.00` 是同一个金额；空金额直接剔除，**不回填**。
@@ -82,11 +82,16 @@ def parse_amount(value: Optional[str]) -> tuple[Optional[int], str]:
         return None, "bad"
     try:
         # 先直接量化到分，避免长小数先乘 100 时被上下文精度舍入到半分。
-        cents = int(Decimal(text).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) * 100)
+        exact = Decimal(text)
+        rounded = exact.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        cents = int(rounded * 100)
         if abs(cents) > _MAX_INT:
             return None, "bad"
     except (DecimalException, ValueError):
         return None, "bad"
+    # 单独统计精度损失，避免把仍被保留的行混入剔除原因。
+    if report is not None and exact != rounded:
+        report.rounded_amounts += 1
     return cents, "ok"
 
 
@@ -111,9 +116,11 @@ class CleaningReport:
     kept_refund_rows: int = 0
     removed: dict[str, int] = field(default_factory=lambda: {k: 0 for k in REMOVAL_REASONS})
     note_unparseable_amount: int = 0
+    rounded_amounts: int = 0
 
     def as_dict(self) -> dict:
         return {
+            **({"rounded_amounts": self.rounded_amounts} if self.rounded_amounts else {}),
             "raw_rows": self.raw_rows,
             "removed": dict(self.removed, note_unparseable_amount=self.note_unparseable_amount),
             "kept_rows": self.kept_rows,
@@ -145,7 +152,7 @@ def clean_rows(
         if day is None:
             report.removed["1_unparseable_date"] += 1
             continue
-        cents, status = parse_amount(row["amount"])
+        cents, status = parse_amount(row["amount"], report=report)
         if status != "ok":
             report.removed["2_empty_amount"] += 1
             if status == "bad":
@@ -213,10 +220,13 @@ def _dimensions(rows, table):
 
 def _fingerprint(source):
     # 版本随清洗口径变化。WAL 可能包含尚未写回主文件的已提交销售。
-    digest = hashlib.sha256(b"clean-v2")
+    digest = hashlib.sha256(b"clean-v3")
     for path in (source, source.with_name(source.name + "-wal")):
         try:
             with path.open("rb") as stream:
+                # 第一次只读连接也可能创建空 WAL，它和不存在的 WAL 表示相同数据。
+                if path != source and not stream.peek(1):
+                    continue
                 digest.update(hashlib.file_digest(stream, "sha256").digest())
         except FileNotFoundError:
             if path == source:

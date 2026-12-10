@@ -11,6 +11,7 @@ from typing import Optional
 from .entities import wants_historical
 from .evidence import Evidence, rerank
 from .index import BM25Index, load_index
+from .loader import RETIRED
 from .sanitize import sanitize
 from .tokenizer import content_tokens, tokenize
 
@@ -120,6 +121,9 @@ class Retriever:
         if historical:
             return None
         ends = self._effective_to.get(doc_id)
+        # 明确废止但缺接替文件或切换日期时，无法证明旧版有效。历史查询已在上方放行。
+        if not ends and (meta.get("superseded_by") or meta.get("status") in RETIRED):
+            return "文档已废止，缺少可核实的切换日期"
         if ends and as_of.isoformat() >= ends:
             return "该版本自 %s 起已被 %s 取代" % (ends, meta.get("superseded_by"))
         starts = meta.get("effective_from")

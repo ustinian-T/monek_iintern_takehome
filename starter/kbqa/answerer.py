@@ -79,15 +79,23 @@ class Answerer(HybridAnswers):
         best_score = candidates[0]["raw"] if candidates else 0.0
         query_terms = set(content_tokens(plan.search_query))
         best = candidates[0]["score"] if candidates else 0.0
+        # 同一制度可能分别写折率和叠加限制。每条结论独立核对原文，
+        # 只为尚未回答的焦点追加同篇引用，避免拼接成原文中不存在的句子。
+        pending = set(focus_kinds(plan.standalone)) & {"discount", "stack"}
+        if len(pending) < 2:
+            pending.clear()
         for candidate in candidates:
-            # 一篇文档引一句就够；第二条引用要来自另一篇、而且确实补充了新信息。
-            if any(candidate["doc_id"] == cited["doc_id"] for cited in citations):
+            same = any(candidate["doc_id"] == cited["doc_id"] for cited in citations)
+            extra = {kind for kind in pending if carries(kind, candidate["sentence"])}
+            if citations and pending and (not same or not extra):
+                continue
+            if same and not extra:
                 continue
             # 第二条引用必须确实有分量，否则宁可只引一条，别“什么都引一遍”。
-            if citations and candidate["score"] < 0.6 * best:
-                break
+            if citations and not extra and candidate["score"] < 0.6 * best:
+                continue
             new_terms = set(tokenize(candidate["sentence"])) & query_terms
-            if citations and not (new_terms - used_terms):
+            if citations and not extra and not (new_terms - used_terms):
                 continue
             unit = candidate["unit"]
             if "reason" in focus_kinds(plan.standalone):
@@ -95,6 +103,7 @@ class Answerer(HybridAnswers):
             citation = self.facts.cite(candidate["doc_id"], unit.text)
             if citation is None:
                 continue
+            pending -= extra
             used_terms |= new_terms
             lines.append(
                 "%s《%s》%s：%s"

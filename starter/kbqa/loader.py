@@ -9,6 +9,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Optional
 
+RETIRED = {"废止", "已废止", "作废", "失效", "已失效", "历史"}
 SUPPORTED_SUFFIXES = {".md", ".markdown", ".txt", ".html", ".htm"}
 
 #: 文件名开头的编号就是 doc_id，与文件格式无关（契约 §0）。
@@ -318,7 +319,7 @@ def load_knowledge_base(kb_dir: Path) -> tuple[list[Document], list[str]]:
 
     def priority(doc):
         # 同号只能索引一份。优先现行，再比较日期，同分沿用稳定路径顺序。
-        current = not doc.superseded_by and doc.status not in {"废止", "已废止", "作废", "失效", "已失效", "历史"}
+        current = not doc.superseded_by and doc.status not in RETIRED
         return current, doc.updated_at or doc.effective_from or date.min
 
     if not kb_dir.exists():
