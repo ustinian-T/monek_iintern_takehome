@@ -1,3 +1,5 @@
+"""分别测清洗、聚合和 HTTP，防止上游误删与下游重复计数相互抵消。"""
+
 import pytest
 from kbqa.cleaning import clean_rows, parse_date
 

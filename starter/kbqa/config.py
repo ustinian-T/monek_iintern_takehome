@@ -47,6 +47,7 @@ class Settings:
 
     @property
     def index_path(self) -> Path:
+        # 索引和清洗库共享本次运行目录，避免换库测试覆盖项目里另一份缓存。
         return self.var_dir / "index.json"
 
     @property

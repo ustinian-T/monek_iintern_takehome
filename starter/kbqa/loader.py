@@ -128,6 +128,7 @@ class _VisibleText(HTMLParser):
 
 def decode_bytes(raw: bytes, path: Path, warnings: list[str]) -> str:
     """先试 UTF-8，失败再试 GB18030（T6：KB-062 是 GBK 导出）。"""
+    # BOM 会挡住 Markdown 首行元数据，进而丢失版本关系。旧导出仍需兼容 GB18030。
     for encoding in ("utf-8-sig", "gb18030"):
         try:
             return raw.decode(encoding)
@@ -236,6 +237,7 @@ def load_document(path: Path) -> Optional[Document]:
         text = parser.text()
         meta = {"title": html_title.split("-")[0].strip() or html_title}
 
+    # 文件名是 API 的稳定标识，复制文档后头部编号可能仍指向旧文件。
     match = _DOC_ID.match(path.name)
     if not match:
         return None
@@ -276,6 +278,7 @@ def _guess_type(filename: str, text: str) -> str:
 
 
 def document_paths(kb_dir: Path):
+    """加载器和缓存哈希共用遍历规则，防止新格式能加载却无法触发重建。"""
     for path in sorted(kb_dir.rglob("*")):
         if path.is_file() and not path.name.startswith(".") and path.suffix.lower() in SUPPORTED_SUFFIXES:
             yield path

@@ -64,6 +64,7 @@ def parse_amount(value: Optional[str]) -> tuple[Optional[int], str]:
     text = "" if value is None else str(value).strip()
     if not text:
         return None, "empty"
+    # 只去掉一个前缀。删除所有符号会把损坏的 1¥2 悄悄改成 12。
     if text.startswith(("¥", "￥")):
         text = text[1:].strip()
     if not _NUMBER.fullmatch(text):
@@ -82,6 +83,7 @@ def parse_qty(value: Optional[str]) -> Optional[int]:
     text = "" if value is None else str(value).strip()
     if not _NUMBER.fullmatch(text):
         return None
+    # 先检查是否为整数再转换，避免 int 将小数数量截断成合法销售。
     number = Decimal(text)
     if number != number.to_integral_value() or abs(number) > _MAX_INT:
         return None
@@ -150,6 +152,7 @@ def clean_rows(
             continue
         order_id = str(row["order_id"] or "").strip()
         payment = str(row["payment"] or "").strip()
+        # 同一单的不同商品、支付方式或后续退款都是真实明细，仅合并七列完全相同的行。
         key = (order_id, day.isoformat(), store_id, product_id, qty, cents, payment)
         if cents == 0:
             # KB-001 §4 and health count only positive sales and negative refunds.

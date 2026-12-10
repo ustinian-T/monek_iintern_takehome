@@ -167,6 +167,7 @@ class BM25Index:
 
 def build_index(kb_dir: Path) -> BM25Index:
     documents, warnings = load_knowledge_base(kb_dir)
+    # 同篇的表格、前言和正文可能分别承载答案，按文档编号建字典会只剩最后一段。
     chunks = chunk_documents(documents)
     docs_meta = {document.doc_id: document.meta() for document in documents}
     aliases = build_alias_table(documents)

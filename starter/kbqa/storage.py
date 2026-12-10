@@ -10,7 +10,9 @@ from typing import Iterator
 def staged_file(target: Path) -> Iterator[Path]:
     target.parent.mkdir(parents=True, exist_ok=True)
     # 同目录保证替换不跨文件系统。先关句柄，Windows 才能让 SQLite 重新打开。
-    with NamedTemporaryFile(dir=target.parent, prefix=target.name + ".", delete=False) as tmp:
+    with NamedTemporaryFile(
+        dir=target.parent, prefix=target.name + ".", delete=False
+    ) as tmp:
         pending = Path(tmp.name)
     try:
         yield pending

@@ -7,7 +7,7 @@ import threading
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Iterator, Optional
 
 from .cleaning import open_readonly
 
@@ -22,6 +22,20 @@ def yuan(cents: int) -> float:
 def round2(value: Decimal) -> float:
     """四舍五入保留 2 位（KB-001 §4 的客单价口径，不用银行家舍入）。"""
     return float(value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+class _WideSum:
+    """SQLite 的 SUM 溢出时，用 Python 整数累计分，文本返回以跨过 64 位接口。"""
+
+    def __init__(self):
+        self.total = 0
+
+    def step(self, value):
+        if value is not None:
+            self.total += int(value)
+
+    def finalize(self):
+        return str(self.total)
 
 
 class DataTools:
@@ -84,10 +98,23 @@ class DataTools:
 
     # -- 指标 -------------------------------------------------------------------
 
+    def _metric_rows(self, sql: str, params: list) -> list[sqlite3.Row]:
+        # 常规查询保留 SQLite 原生速度。溢出可能直到读取后面的日期才发生，
+        # 因此在同一个保护范围内取完结果，失败后整条查询重算，避免返回半份日表。
+        try:
+            return self.conn.execute(sql, params).fetchall()
+        except sqlite3.OperationalError as exc:
+            if str(exc) != "integer overflow":
+                raise
+        self.conn.create_aggregate("wide_sum", 1, _WideSum)
+        # 只替换下方固定 SQL 的聚合函数名，所有用户输入仍用绑定参数。
+        return self.conn.execute(sql.replace("SUM(", "wide_sum("), params).fetchall()
+
     def query_metrics(self, start: str, end: str, store_id=None, product_id=None) -> dict:
         """营业额、退款、订单数、客单价、销量。客单价 = 净营业额 ÷ 有效订单数。"""
         where, params = self._where(start, end, store_id, product_id)
-        row = self.conn.execute(
+        # 保留负金额参与净额，退款对外显示正数。只有正销售贡献订单，数量按方向相抵。
+        row = self._metric_rows(
             """
             SELECT COALESCE(SUM(amount_cents), 0),
                    COALESCE(SUM(CASE WHEN is_refund=1 THEN amount_cents END), 0),
@@ -97,7 +124,7 @@ class DataTools:
             """
             % where,
             params,
-        ).fetchone()
+        )[0]
         net_cents, refund_cents, orders, qty = int(row[0]), int(row[1]), int(row[2]), int(row[3])
         aov = round2(Decimal(net_cents) / 100 / orders) if orders else None
         return {
@@ -113,9 +140,13 @@ class DataTools:
         }
 
     def daily_metrics(self, start: str, end: str, store_id=None, product_id=None) -> dict:
-        """区间内每一天都要有一条记录，没有营业额的日期也要出现。"""
+        # 内部工具仍返回原有字典，长区间 HTTP 响应直接消费同一个迭代器。
+        return {"days": list(self.iter_daily(start, end, store_id, product_id))}
+
+    def iter_daily(self, start: str, end: str, store_id=None, product_id=None) -> Iterator[dict]:
+        """在发送响应头前完成数据库查询，随后只对实际有交易的日期保留汇总值。"""
         where, params = self._where(start, end, store_id, product_id)
-        rows = self.conn.execute(
+        rows = self._metric_rows(
             """
             SELECT date,
                    COALESCE(SUM(amount_cents), 0),
@@ -124,26 +155,27 @@ class DataTools:
             """
             % where,
             params,
-        ).fetchall()
+        )
         found = {r[0]: (int(r[1]), int(r[2])) for r in rows}
-        days = []
+        return self._calendar_rows(start, end, found)
+
+    @staticmethod
+    def _calendar_rows(start, end, found):
         cursor = date.fromisoformat(start)
         last = date.fromisoformat(end)
         while cursor <= last:
             key = cursor.isoformat()
             net_cents, orders = found.get(key, (0, 0))
-            days.append(
-                {
-                    "date": key,
-                    "net_revenue": yuan(net_cents),
-                    "orders": orders,
-                    "aov": round2(Decimal(net_cents) / 100 / orders) if orders else None,
-                }
-            )
+            yield {
+                "date": key,
+                "net_revenue": yuan(net_cents),
+                "orders": orders,
+                "aov": round2(Decimal(net_cents) / 100 / orders) if orders else None,
+            }
+            # 末日已经输出。继续加一天在 date.max 会溢出。
             if cursor == last:
                 break
             cursor += timedelta(days=1)
-        return {"days": days}
 
     def payment_mix(self, start: str, end: str, store_id=None) -> dict:
         """各支付方式的订单数、金额与占比。"""

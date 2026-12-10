@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import json
+import unicodedata
 from datetime import date
+from itertools import batched
 from threading import Lock
 from typing import Annotated, Any, Optional
 
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field, StringConstraints
+from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from .service import Service
 
@@ -48,9 +50,20 @@ class ChatRequest(BaseModel):
 
 
 class RetrieveRequest(BaseModel):
+    # 检索契约只接受文本，不能复用聊天接口的宽松转换，否则数组也会被当作问题。
     query: Annotated[str, StringConstraints(strict=True, strip_whitespace=True, min_length=1)]
     #: 只要求是正整数；超过索引片段总数时由服务按总数封顶（契约 §4）。
     top_k: int = Field(default=5, ge=1, strict=True)
+
+    @field_validator("query")
+    @classmethod
+    def visible_query(cls, value: str) -> str:
+        # 保留正常换行、表情和混排文本，拒绝 NUL、孤立代理码以及纯不可见字符。
+        if any(unicodedata.category(c) in {"Cc", "Cs"} and not c.isspace() for c in value):
+            raise ValueError("查询包含无效控制字符")
+        if not any(c.isprintable() and not c.isspace() for c in value):
+            raise ValueError("查询必须包含可见字符")
+        return value
 
 
 @app.exception_handler(RequestValidationError)
@@ -65,8 +78,13 @@ async def invalid_request(request: Request, exc: RequestValidationError):
 
 
 def _bad_filters(
-    start: str, end: str, store_id: Optional[str], product_id: Optional[str]
+    request: Request, start: str, end: str, store_id: Optional[str], product_id: Optional[str]
 ) -> Optional[JSONResponse]:
+    # 标量绑定会静默丢弃重复参数。先查原始列表，避免同一请求被不同客户端解释成不同报表。
+    for key in ("start", "end", "store_id", "product_id"):
+        if len(request.query_params.getlist(key)) > 1:
+            return JSONResponse(status_code=400, content={"error": f"{key} 只能提供一次"})
+    # SQLite 用规范日期文本做闭区间比较。fromisoformat 单独使用还会接受紧凑日期和周日期。
     for value in (start, end):
         try:
             if date.fromisoformat(value).isoformat() != value:
@@ -90,24 +108,42 @@ def health() -> dict:
 
 @app.get("/api/metrics/summary")
 def metrics_summary(
+    request: Request,
     start: str = Query(...),
     end: str = Query(...),
     store_id: Optional[str] = None,
     product_id: Optional[str] = None,
 ):
-    bad = _bad_filters(start, end, store_id, product_id)
+    bad = _bad_filters(request, start, end, store_id, product_id)
     return bad or service().metrics_summary(start, end, store_id, product_id)
 
 
 @app.get("/api/metrics/daily")
 def metrics_daily(
+    request: Request,
     start: str = Query(...),
     end: str = Query(...),
     store_id: Optional[str] = None,
     product_id: Optional[str] = None,
 ):
-    bad = _bad_filters(start, end, store_id, product_id)
-    return bad or service().metrics_daily(start, end, store_id, product_id)
+    bad = _bad_filters(request, start, end, store_id, product_id)
+    if bad:
+        return bad
+    # 契约要求无交易日也要返回，不能截断长区间。短查询保留常规序列化路径。
+    if (date.fromisoformat(end) - date.fromisoformat(start)).days < 366:
+        return service().metrics_daily(start, end, store_id, product_id)
+    rows = service().tools.iter_daily(start, end, store_id, product_id)
+    return StreamingResponse(_daily_json(rows), media_type="application/json")
+
+
+def _daily_json(rows):
+    # 按批编码同一个 JSON 数组，限制补零占用的内存，同时减少逐行网络写入。
+    yield '{"days":['
+    separator = ""
+    for batch in batched(rows, 256):
+        yield separator + ",".join(json.dumps(row, allow_nan=False) for row in batch)
+        separator = ","
+    yield "]}"
 
 
 @app.post("/api/retrieve")

@@ -2,4 +2,5 @@ fastapi
 uvicorn
 httpx
 pytest
+# Strict query validation uses Pydantic v2 field validators.
 pydantic>=2.0,<3

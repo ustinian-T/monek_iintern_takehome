@@ -67,6 +67,7 @@ class Service:
         return {
             "status": "ok",
             "llm_mode": self.settings.llm_mode,
+            # 只数实际索引，目录还可能有说明文件、重复编号和不支持的格式。
             "kb_docs": len(self.index.docs_meta),
             "kb_chunks": len(self.index.chunks),
             "valid_sales_rows": self.tools.valid_sales_rows(),
@@ -89,6 +90,7 @@ class Service:
         `top_k` 大于索引里的片段总数时按总数封顶——这正是契约允许少给的那种情况。
         """
         wanted = max(1, min(int(top_k or 5), len(self.index.chunks) or 1))
+        # 只有公开检索接口要求按全库容量补齐，不能让过期补位进入问答证据。
         result = self.retriever.search(query or "", top_k=wanted, fill_from_index=True)
         return {"results": [hit.as_result() for hit in result.hits]}
 
