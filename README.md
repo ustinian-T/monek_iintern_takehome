@@ -1,3 +1,44 @@
+# 第一轮交付 · 餐饮经营指标与知识库检索
+
+服务使用 Python 3.12、FastAPI 和 SQLite。无需大模型、Key 或前端。系统日期默认为 2026-09-01。
+
+[调试记录](DEBUG_LOG.md) · [测试设计](docs/TEST_PLAN.md) · [接口契约](docs/API_CONTRACT.md)
+
+## 启动与重建
+
+从仓库根目录开始。请确认 python 指向 Python 3.12。创建环境时，Windows 也可用 py -3.12，Linux 或 macOS 可用 python3.12。
+
+```sh
+cd starter
+python -m venv .venv
+# Linux / macOS 激活
+source .venv/bin/activate
+# Windows PowerShell 改用 .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m kbqa.rebuild
+python -m uvicorn kbqa.server:app --host 127.0.0.1 --port 8000
+```
+
+健康检查在 http://localhost:8000/api/health 。替换根目录 data 和 knowledge_base 后，先停服务，在 starter 中执行 **python -m kbqa.rebuild**，再重启。这样进程会重新打开数据库并载入新索引。Linux 也可用 make rebuild。自定义目录可设置 DATA_DIR、KB_DIR 和 VAR_DIR，重建与运行时保持一致。清洗表和索引默认写入 starter/var。旧交接文档中的 .cache 路径已停用。
+
+## 验证
+
+另开终端，在仓库根目录激活同一环境后执行。
+
+```sh
+python -m compileall -q starter/kbqa starter/tests
+python -m pytest starter/tests -q
+python eval/run_eval.py --base-url http://localhost:8000 --questions eval/public_questions.jsonl --out starter/var/eval
+```
+
+本次 Python 3.12.14 实测 131 项通过。公开评测从 7/22 提升到 22/22，其中指标 6/6、检索 15/15、健康 1/1。单独看首条文档，15 道检索题有 12 道命中。第二轮换库效果待验证。
+
+显式空筛选、倒序日期、空查询和非法条数返回 JSON 4xx。未知编号按无数据处理。检索先选有效版本，只有条数不足时才用被过滤版本以零分补齐。零分片段不宜作为回答依据。
+
+以下保留原始作业说明。第二轮收到反馈后再写 LEARNING.md。
+
+---
+
 # Moneki.ai 全栈开发实习生（AI 产品）：实操小任务
 
 ## 时间
