@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import json
 from datetime import date
-from typing import Any, Optional
+from typing import Annotated, Any, Optional
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from .service import Service
 
@@ -42,20 +43,38 @@ class ChatRequest(BaseModel):
 
 
 class RetrieveRequest(BaseModel):
-    query: Optional[Any] = None
+    query: Annotated[str, StringConstraints(strict=True, strip_whitespace=True, min_length=1)]
     #: 只要求是正整数；超过索引片段总数时由服务按总数封顶（契约 §4）。
-    top_k: int = Field(default=5, ge=1)
+    top_k: int = Field(default=5, ge=1, strict=True)
 
 
-def _bad_date(*values: str) -> Optional[JSONResponse]:
-    for value in values:
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, exc: RequestValidationError):
+    # Invalid input can itself be non-JSON (e.g. NaN). Return actionable errors
+    # without echoing raw input or validation context.
+    detail = [
+        {key: error[key] for key in ("loc", "msg", "type")}
+        for error in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": detail})
+
+
+def _bad_filters(
+    start: str, end: str, store_id: Optional[str], product_id: Optional[str]
+) -> Optional[JSONResponse]:
+    for value in (start, end):
         try:
-            date.fromisoformat(value)
+            if date.fromisoformat(value).isoformat() != value:
+                raise ValueError
         except (TypeError, ValueError):
             return JSONResponse(
                 status_code=400,
                 content={"error": "日期格式必须是 YYYY-MM-DD，收到 %r" % value},
             )
+    if start > end:
+        return JSONResponse(status_code=400, content={"error": "开始日期不能晚于结束日期"})
+    if any(v is not None and not v.strip() for v in (store_id, product_id)):
+        return JSONResponse(status_code=400, content={"error": "门店或商品编号不能为空"})
     return None
 
 
@@ -71,7 +90,7 @@ def metrics_summary(
     store_id: Optional[str] = None,
     product_id: Optional[str] = None,
 ):
-    bad = _bad_date(start, end)
+    bad = _bad_filters(start, end, store_id, product_id)
     return bad or service().metrics_summary(start, end, store_id, product_id)
 
 
@@ -82,13 +101,13 @@ def metrics_daily(
     store_id: Optional[str] = None,
     product_id: Optional[str] = None,
 ):
-    bad = _bad_date(start, end)
+    bad = _bad_filters(start, end, store_id, product_id)
     return bad or service().metrics_daily(start, end, store_id, product_id)
 
 
 @app.post("/api/retrieve")
 def retrieve(request: RetrieveRequest) -> dict:
-    return service().retrieve(_as_text(request.query), request.top_k)
+    return service().retrieve(request.query, request.top_k)
 
 
 @app.post("/api/chat")
