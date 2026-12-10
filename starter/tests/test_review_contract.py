@@ -366,8 +366,13 @@ def test_clean_table_follows_source_changes_without_rebuild(tmp_path):
             "/api/metrics/summary", params={"start": "2026-06-01", "end": "2026-06-30"}
         ).json()
     # 换数据：追加一笔 100 元
-    sales = mini_sales() + [("o99", "2026-06-04", "S01", "P01", 1, "100.00", "微信")]
-    make_pos_db(data / "pos.db", MINI_STORES, MINI_PRODUCTS, sales)
+    # 直接向已有临时库插入，重复 CREATE TABLE 会在重启前就失败。
+    import sqlite3
+    db = sqlite3.connect(data / "pos.db")
+    db.execute("INSERT INTO sales VALUES (?,?,?,?,?,?,?)",
+               ("o99", "2026-06-04", "S01", "P01", 1, "100.00", "微信"))
+    db.commit()
+    db.close()
     with service_client(data, kb, var) as http:
         second = http.get(
             "/api/metrics/summary", params={"start": "2026-06-01", "end": "2026-06-30"}
@@ -383,6 +388,8 @@ def test_unexpected_errors_are_json_not_plain_text(tmp_path):
     make_pos_db(data / "pos.db", MINI_STORES, MINI_PRODUCTS, mini_sales())
     with service_client(data, tmp_path / "no_such_kb", tmp_path / "var") as http:
         response = http.get("/api/health")
+        assert response.status_code == 500
+        assert "no_such_kb" not in response.text
         assert response.headers["content-type"].startswith("application/json"), (
             "健康检查返回了 %s" % response.headers.get("content-type")
         )

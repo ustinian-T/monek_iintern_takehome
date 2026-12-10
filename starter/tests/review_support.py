@@ -184,10 +184,12 @@ def cached_service(data_dir, kb_dir, var_dir, today: str = TODAY):
 @contextmanager
 def service_client(data_dir, kb_dir, var_dir, today: str = TODAY):
     """每次都新建 Service：用于「换数据 / 换知识库 / 损坏产物」这类需要重启的场景。"""
-    server._service = build_service(data_dir, kb_dir, var_dir, today)
+    # 和线上一样由首个请求初始化，才能真正测到启动异常的 HTTP 响应。
+    server._service = None
     try:
-        with TestClient(server.app, raise_server_exceptions=False) as http:
-            yield http
+        with _env(data_dir, kb_dir, var_dir, today):
+            with TestClient(server.app, raise_server_exceptions=False) as http:
+                yield http
     finally:
         server._service = None
 

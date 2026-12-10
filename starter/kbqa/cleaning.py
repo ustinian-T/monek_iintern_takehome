@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import logging
+import hashlib
+from contextlib import closing
 import json
 import re
 import sqlite3
@@ -20,6 +23,9 @@ _DAY_FIRST = re.compile(r"^(\d{1,2})-(\d{1,2})-(\d{4})$")
 
 #: KB-001 §2.3：去掉 `¥` 前缀与首尾空白后按数字解析。
 _NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)")
+# 只转换全角数字和金额标点，避免把圈号、上标等兼容字符误读为金额。
+_WIDTH = str.maketrans("０１２３４５６７８９＋－．，￥", "0123456789+-.,¥")
+_GROUPED = re.compile(r"[+-]?[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]*)?")
 _MAX_INT = 2**63 - 1
 
 REMOVAL_REASONS = (
@@ -65,12 +71,18 @@ def parse_amount(value: Optional[str]) -> tuple[Optional[int], str]:
     if not text:
         return None, "empty"
     # 只去掉一个前缀。删除所有符号会把损坏的 1¥2 悄悄改成 12。
-    if text.startswith(("¥", "￥")):
+    text = text.translate(_WIDTH)
+    if text.startswith("¥"):
         text = text[1:].strip()
+    elif text.startswith(("-¥", "+¥")):
+        text = text[0] + text[2:].strip()
+    if _GROUPED.fullmatch(text):
+        text = text.replace(",", "")
     if not _NUMBER.fullmatch(text):
         return None, "bad"
     try:
-        cents = int((Decimal(text) * 100).to_integral_value(rounding=ROUND_HALF_UP))
+        # 先直接量化到分，避免长小数先乘 100 时被上下文精度舍入到半分。
+        cents = int(Decimal(text).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) * 100)
         if abs(cents) > _MAX_INT:
             return None, "bad"
     except (DecimalException, ValueError):
@@ -81,6 +93,7 @@ def parse_amount(value: Optional[str]) -> tuple[Optional[int], str]:
 def parse_qty(value: Optional[str]) -> Optional[int]:
     """KB-001 §2.4：按整数解析。解析不了的按 0 处理，会被 §3.3 剔除。"""
     text = "" if value is None else str(value).strip()
+    text = text.translate(_WIDTH)
     if not _NUMBER.fullmatch(text):
         return None
     # 先检查是否为整数再转换，避免 int 将小数数量截断成合法销售。
@@ -184,6 +197,54 @@ CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
 """
 
 
+def _dimensions(rows, table):
+    # 与销售行使用同一关联键。编号决定销售归属，名称冲突也不应丢掉交易。
+    unique = {}
+    for raw, *values in rows:
+        key = normalise_id(raw)
+        row = (key, *values)
+        if not key:
+            logging.getLogger(__name__).warning("%s 跳过空编号", table)
+            continue
+        if unique.setdefault(key, row) != row:
+            logging.getLogger(__name__).warning("%s 编号 %s 内容冲突，保留首条，请核对源库", table, key)
+    return list(unique.values())
+
+
+def _fingerprint(source):
+    # 版本随清洗口径变化。WAL 可能包含尚未写回主文件的已提交销售。
+    digest = hashlib.sha256(b"clean-v2")
+    for path in (source, source.with_name(source.name + "-wal")):
+        try:
+            with path.open("rb") as stream:
+                digest.update(hashlib.file_digest(stream, "sha256").digest())
+        except FileNotFoundError:
+            if path == source:
+                raise
+    return digest.hexdigest()
+
+
+def cache_current(source, target):
+    # 只在启动时校验。旧格式、损坏文件或缺失的表均可由只读源库恢复。
+    if not target.is_file():
+        return False
+    fingerprint = _fingerprint(source)
+    try:
+        with closing(open_readonly(target)) as db:
+            meta = dict(db.execute("SELECT key,value FROM meta"))
+            if meta.get("fingerprint") != fingerprint:
+                return False
+            db.execute("SELECT store_id,store_name,category,district FROM stores LIMIT 0")
+            db.execute("SELECT product_id,product_name,product_category,unit_price FROM products LIMIT 0")
+            db.execute("SELECT order_id,date,store_id,product_id,qty,amount_cents,payment,is_refund FROM sales_clean LIMIT 0")
+            report = json.loads(meta["cleaning_report"])
+            return (isinstance(report, dict) and CleaningReport().as_dict().keys() <= report.keys()
+                    and db.execute("PRAGMA quick_check").fetchone()[0] == "ok"
+                    and db.execute("SELECT count(*) FROM sales_clean").fetchone()[0] == report["kept_rows"])
+    except (sqlite3.DatabaseError, KeyError, ValueError, TypeError):
+        return False
+
+
 def build_clean_db(source: Path, target: Path) -> CleaningReport:
     """从只读的源库重建清洗表。返回清洗台账，供 `/api/health` 与数据质量面板使用。"""
     if not source.exists():
@@ -191,8 +252,11 @@ def build_clean_db(source: Path, target: Path) -> CleaningReport:
     # 配错输出路径也不能覆盖原始 POS。samefile 同时检查硬链接。
     if target.exists() and source.samefile(target):
         raise ValueError("清洗输出不能与原始数据库相同")
+    fingerprint = _fingerprint(source)
     src = open_readonly(source)
     try:
+        # 三张表必须来自同一个读取快照。
+        src.execute("BEGIN")
         stores = [tuple(r) for r in src.execute("SELECT store_id, store_name, category, district FROM stores")]
         products = [
             tuple(r)
@@ -200,6 +264,8 @@ def build_clean_db(source: Path, target: Path) -> CleaningReport:
                 "SELECT product_id, product_name, product_category, unit_price FROM products"
             )
         ]
+        stores = _dimensions(stores, "stores")
+        products = _dimensions(products, "products")
         rows, report = clean_rows(
             src.execute("SELECT order_id, date, store_id, product_id, qty, amount, payment FROM sales"),
             {normalise_id(s[0]) for s in stores},
@@ -210,11 +276,13 @@ def build_clean_db(source: Path, target: Path) -> CleaningReport:
 
     # 维表冲突或磁盘写入失败时仍保留旧库，避免服务读到只建了一半的表。
     with staged_file(target) as pending:
-        _write_clean_db(pending, source, stores, products, rows, report)
+        _write_clean_db(pending, source, stores, products, rows, report, fingerprint)
+        if fingerprint != _fingerprint(source):
+            raise RuntimeError("重建期间源库发生变化，请重试")
     return report
 
 
-def _write_clean_db(target, source, stores, products, rows, report):
+def _write_clean_db(target, source, stores, products, rows, report, fingerprint):
     out = sqlite3.connect(target)
     try:
         out.executescript(_SCHEMA)
@@ -226,6 +294,7 @@ def _write_clean_db(target, source, stores, products, rows, report):
             (json.dumps(report.as_dict(), ensure_ascii=False),),
         )
         out.execute("INSERT INTO meta VALUES ('source_db', ?)", (source.name,))
+        out.execute("INSERT INTO meta VALUES ('fingerprint', ?)", (fingerprint,))
         out.commit()
     finally:
         out.close()

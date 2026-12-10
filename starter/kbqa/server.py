@@ -10,6 +10,7 @@ from threading import Lock
 from typing import Annotated, Any, Optional
 
 from fastapi import FastAPI, Query, Request
+import logging
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints, field_validator
@@ -64,6 +65,13 @@ class RetrieveRequest(BaseModel):
         if not any(c.isprintable() and not c.isspace() for c in value):
             raise ValueError("查询必须包含可见字符")
         return value
+
+
+@app.exception_handler(Exception)
+async def unexpected_error(request, exc):
+    # 详细路径和堆栈只写服务日志，客户端始终能按 JSON 解析启动或查询失败。
+    logging.getLogger(__name__).exception("请求处理失败", exc_info=exc)
+    return JSONResponse(status_code=500, content={"error": "服务暂时不可用，请检查服务日志"})
 
 
 @app.exception_handler(RequestValidationError)

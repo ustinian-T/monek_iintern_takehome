@@ -25,17 +25,18 @@ def source(path):
     db.close()
 
 
-def test_failed_database_write_keeps_previous(tmp_path):
+def test_failed_database_write_keeps_previous(tmp_path, monkeypatch):
     src, target = tmp_path / "pos.db", tmp_path / "clean.db"
     source(src)
     build_clean_db(src, target)
     before = target.read_bytes()
-    # 让维表主键冲突发生在写入阶段，检查已有结果没有被半成品替换。
-    db = sqlite3.connect(src)
-    db.execute("INSERT INTO stores SELECT * FROM stores")
-    db.commit()
-    db.close()
-    with pytest.raises(sqlite3.IntegrityError):
+    # 完全相同的重复行现在可以合并。直接注入写入中断，仍验证临时文件清理。
+    def fail(target, *args):
+        target.write_bytes(b"partial")
+        raise sqlite3.OperationalError("write interrupted")
+
+    monkeypatch.setattr("kbqa.cleaning._write_clean_db", fail)
+    with pytest.raises(sqlite3.OperationalError):
         build_clean_db(src, target)
     assert target.read_bytes() == before
     assert set(tmp_path.iterdir()) == {src, target}
@@ -225,3 +226,37 @@ def test_full_calendar_is_lazy(tmp_path):
         assert [r["date"] for r in islice(rows, 2)] == ["0001-01-01", "0001-01-02"]
     finally:
         tools.close()
+
+
+def test_dimension_conflict_is_visible(tmp_path, caplog):
+    # 同编号保留首条并告警，保证交易不翻倍且歧义可追查。
+    src, target = tmp_path / "pos.db", tmp_path / "clean.db"
+    source(src)
+    build_clean_db(src, target)
+    db = sqlite3.connect(src)
+    db.execute("INSERT INTO stores SELECT * FROM stores")
+    db.execute("INSERT INTO stores VALUES (' a ','乙','店','东')")
+    db.commit()
+    db.close()
+    assert build_clean_db(src, target).kept_rows == 1
+    assert "stores 编号 A 内容冲突" in caplog.text
+    db = sqlite3.connect(target)
+    assert db.execute("SELECT store_id,store_name FROM stores").fetchall() == [("A", "甲")]
+    db.close()
+
+
+@pytest.mark.parametrize("raw", ["1,23", "1,,234", "12,3456", "-¥-1", "¥¥1", "①", "1¥2"])
+def test_ambiguous_money_is_rejected(raw):
+    # 扩大合法导出格式时，防止误删内部字符或把圈号当数字。
+    from kbqa.cleaning import parse_amount
+    assert parse_amount(raw) == (None, "bad")
+
+
+@pytest.mark.parametrize(("raw", "expected"), [
+    ("－￥１，２３４．５０", -123450), ("38.005", 3801), ("-38.005", -3801),
+    ("0.004", 0), ("0.00499999999999999999999999999999", 0),
+])
+def test_money_rounds_once_at_cent_boundary(raw, expected):
+    # 边界两侧都测，避免 Decimal 默认精度引入二次舍入。
+    from kbqa.cleaning import parse_amount
+    assert parse_amount(raw) == (expected, "ok")
