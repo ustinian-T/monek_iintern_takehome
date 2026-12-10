@@ -35,9 +35,10 @@ def rewrite(source, destination, seed):
             text = raw.decode("utf-8-sig")
         except UnicodeDecodeError:
             text = raw.decode("gb18030")
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
         target = destination / str(len(text) % 5) / change(p.name)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(change(text), encoding="utf8")
+        target.write_text(change(text), encoding="utf8", newline="\n")
     for n, body in enumerate(
         [
             "设备报修费用 350 元，工作日受理。",

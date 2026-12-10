@@ -1,0 +1,12 @@
+{"id":"H01","category":"retrieval","query":"昨天忘记打卡了，一个月最多能补几次？","gold_any":["KB-016"]}
+{"id":"H02","category":"retrieval","query":"下个月的班表最迟哪天该出来？","gold_any":["KB-016"]}
+{"id":"H03","category":"retrieval","query":"想和同事换班，私下说好就行吗？","gold_any":["KB-016"]}
+{"id":"H04","category":"retrieval","query":"店里留样和清洁有什么规定？","gold_any":["KB-015"]}
+{"id":"H05","category":"retrieval","query":"面包胚缺货最迟几点报给供货方？","gold_any":["KB-041"]}
+{"id":"H06","category":"retrieval","query":"青岭送的叶菜下雨会迟到吗？","gold_any":["KB-041"]}
+{"id":"H07","category":"retrieval","query":"按以前的口径，实收金额空着要怎么处理？","gold_any":["KB-002"]}
+{"id":"H08","category":"retrieval","query":"去年六月十八号做的促销方案在哪？","gold_any":["KB-024"]}
+{"id":"H09","category":"retrieval","query":"七月份哪些商品改过价？","gold_any":["KB-025"]}
+{"id":"H10","category":"retrieval","query":"会员不想用了，充值赠送的部分也能退钱吗？","gold_any":["KB-011"]}
+{"id":"H11","category":"retrieval","query":"旧版退款政策中申请时限是怎么规定的？","gold_any":["KB-012"]}
+{"id":"H12","category":"retrieval","query":"想看七月客人的意见汇总，应该查哪份资料？","gold_any":["KB-060"]}
