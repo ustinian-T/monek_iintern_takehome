@@ -85,3 +85,17 @@ def test_subcent_adjustments_are_auditable(tmp_path):
     assert report["rounded_amounts"] == 2
     assert report["removed"]["zero_amount"] == 1
     assert report["kept_rows"] == 2
+
+
+@pytest.mark.parametrize(("question", "expected"), [
+    ("以前的器材寄存收费是多少", True),
+    ("原来的行李保管价格是多少", True),
+    ("早先的会员折扣是多少", True),
+    ("过去一个月的寄存收费总额", False),
+    ("以前的订单怎么计算净额", False),
+    ("过去一周的会员折扣是多少", False),
+])
+def test_old_terms_vs_reporting_window(question, expected):
+    # 换库实验发现制度名称常夹在“以前的”和“收费”中间。
+    from kbqa.entities import wants_historical
+    assert wants_historical(question) is expected

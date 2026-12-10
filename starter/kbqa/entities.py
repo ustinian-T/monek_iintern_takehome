@@ -275,9 +275,14 @@ def expected_value_kind(text: str) -> Optional[str]:
 def wants_historical(text: str) -> bool:
     """问的是“以前那一版”吗。"""
     # 时间窗口也会出现“过去”，只有明确询问旧规定才解除版本过滤。
-    return has_any(text, HISTORICAL_WORDS) or bool(re.search(
-        r"(?:以前|过去|原来|从前|早先)(?:的|那一版的?)?(?:规定|口径|政策|规则|版本|手册|怎么规定)", text
-    ))
+    if has_any(text, HISTORICAL_WORDS):
+        return True
+    past = r"(?:以前|过去|原来|从前|早先)"
+    rules = r"(?:规定|口径|政策|规则|版本|手册|怎么规定)"
+    # “以前的行李保管收费”中可以插入业务名称，但不能跨分句借用后半句的政策词。
+    terms = r"(?:收费|费用|价格|折扣|标准|费率|限额|营业时间)"
+    return bool(re.search(past + r"(?:的|那一版的?)?" + rules, text)
+                or re.search(past + r"的[^，。！？,;；\n]{0,24}(?:" + rules + "|" + terms + ")", text))
 
 
 def is_abnormal(text: str) -> bool:

@@ -1,0 +1,290 @@
+{
+  "0": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-964",
+      "fact": "20 元",
+      "first": "KB-494#1",
+      "passed": false
+    }
+  ],
+  "1": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-237",
+      "fact": "25 元",
+      "first": "KB-682#1",
+      "passed": false
+    }
+  ],
+  "2": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-983",
+      "fact": "19 元",
+      "first": "KB-969#1",
+      "passed": false
+    }
+  ],
+  "3": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-343",
+      "fact": "11 元",
+      "first": "KB-706#1",
+      "passed": false
+    }
+  ],
+  "4": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-341",
+      "fact": "11 元",
+      "first": "KB-410#1",
+      "passed": false
+    }
+  ],
+  "5": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-737",
+      "fact": "25 元",
+      "first": "KB-361#1",
+      "passed": false
+    }
+  ],
+  "6": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-912",
+      "fact": "15 元",
+      "first": "KB-687#1",
+      "passed": false
+    }
+  ],
+  "7": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-431",
+      "fact": "22 元",
+      "first": "KB-254#1",
+      "passed": false
+    }
+  ],
+  "8": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-332",
+      "fact": "18 元",
+      "first": "KB-479#1",
+      "passed": false
+    }
+  ],
+  "9": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-574",
+      "fact": "21 元",
+      "first": "KB-727#1",
+      "passed": false
+    }
+  ],
+  "10": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-685",
+      "fact": "19 元",
+      "first": "KB-133#1",
+      "passed": false
+    }
+  ],
+  "11": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-563",
+      "fact": "16 元",
+      "first": "KB-986#1",
+      "passed": false
+    }
+  ],
+  "12": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-585",
+      "fact": "22 元",
+      "first": "KB-375#1",
+      "passed": false
+    }
+  ],
+  "13": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-365",
+      "fact": "15 元",
+      "first": "KB-397#1",
+      "passed": false
+    }
+  ],
+  "14": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-209",
+      "fact": "20 元",
+      "first": "KB-730#1",
+      "passed": false
+    }
+  ],
+  "15": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-313",
+      "fact": "15 元",
+      "first": "KB-111#1",
+      "passed": false
+    }
+  ],
+  "16": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-470",
+      "fact": "19 元",
+      "first": "KB-580#1",
+      "passed": false
+    }
+  ],
+  "17": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-634",
+      "fact": "14 元",
+      "first": "KB-524#1",
+      "passed": false
+    }
+  ],
+  "18": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-285",
+      "fact": "16 元",
+      "first": "KB-225#1",
+      "passed": false
+    }
+  ],
+  "19": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-793",
+      "fact": "27 元",
+      "first": "KB-144#1",
+      "passed": false
+    }
+  ],
+  "20": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-840",
+      "fact": "21 元",
+      "first": "KB-802#1",
+      "passed": false
+    }
+  ],
+  "21": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-268",
+      "fact": "27 元",
+      "first": "KB-528#1",
+      "passed": false
+    }
+  ],
+  "22": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-243",
+      "fact": "13 元",
+      "first": "KB-348#1",
+      "passed": false
+    }
+  ],
+  "23": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-898",
+      "fact": "27 元",
+      "first": "KB-396#1",
+      "passed": false
+    }
+  ],
+  "24": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-829",
+      "fact": "13 元",
+      "first": "KB-492#1",
+      "passed": false
+    }
+  ],
+  "25": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-486",
+      "fact": "19 元",
+      "first": "KB-886#1",
+      "passed": false
+    }
+  ],
+  "26": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-865",
+      "fact": "26 元",
+      "first": "KB-307#1",
+      "passed": false
+    }
+  ],
+  "27": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-764",
+      "fact": "28 元",
+      "first": "KB-591#1",
+      "passed": false
+    }
+  ],
+  "28": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-215",
+      "fact": "25 元",
+      "first": "KB-860#1",
+      "passed": false
+    }
+  ],
+  "29": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-661",
+      "fact": "23 元",
+      "first": "KB-177#1",
+      "passed": false
+    }
+  ],
+  "30": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-652",
+      "fact": "19 元",
+      "first": "KB-927#1",
+      "passed": false
+    }
+  ],
+  "31": [
+    {
+      "query": "以前的器材寄存收费是多少",
+      "expected": "KB-112",
+      "fact": "14 元",
+      "first": "KB-580#1",
+      "passed": false
+    }
+  ]
+}
