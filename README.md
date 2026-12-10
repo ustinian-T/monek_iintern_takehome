@@ -4,6 +4,12 @@
 
 [最终验证与明细](VERIFICATION.md) · [调试记录](DEBUG_LOG.md) · [排序与换库逐题复盘](RANKING.md) · [测试设计](docs/TEST_PLAN.md) · [接口契约](docs/API_CONTRACT.md)
 
+## 第一轮复查
+
+代码版本 818db08。用户提供的 172 项复查从 30 项失败变为全部通过。另补 36 项，覆盖全年月份、金额精度、维表冲突、WAL 更新、缺失版本日期和替换商品后的逐字引用。两处复查夹具调整及原始断言可从 [调试记录第 24 至 28 节](DEBUG_LOG.md) 追溯。原数据、知识库和评测器未改动。
+
+最有价值的一次失败发生在公开题满分后。收紧历史词让 32 套合成库都错答了旧收费，修复后恢复到 192/192。[失败样本](docs/verification/review/history-regression.json)和[修复后逐题结果](docs/verification/review/corpora.json)均保留。所有换库实验属于第一轮本地验证。
+
 ## 启动与重建
 
 从仓库根目录开始。请确认 python 指向 Python 3.12。创建环境时，Windows 也可用 py -3.12，Linux 或 macOS 可用 python3.12。
@@ -19,7 +25,7 @@ python -m kbqa.rebuild
 python -m uvicorn kbqa.server:app --host 127.0.0.1 --port 8000
 ```
 
-健康检查在 http://localhost:8000/api/health 。替换根目录 data 和 knowledge_base 后，先停服务，在 starter 中执行 **python -m kbqa.rebuild**，再重启。这样进程会重新打开数据库并载入新索引。Linux 也可用 make rebuild。自定义目录可设置 DATA_DIR、KB_DIR 和 VAR_DIR，重建与运行时保持一致。清洗表和索引默认写入 starter/var。旧交接文档中的 .cache 路径已停用。
+健康检查在 http://localhost:8000/api/health 。替换根目录 data 和 knowledge_base 后，先停服务，在 starter 中执行 **python -m kbqa.rebuild**，再重启。首次请求也会检查源库与清洗缓存、知识库与索引是否匹配，必要时自动重建。显式命令便于在接流量前发现问题。运行中不热更新。Linux 也可用 make rebuild。自定义目录可设置 DATA_DIR、KB_DIR 和 VAR_DIR，重建与运行时保持一致。清洗表和索引默认写入 starter/var。旧交接文档中的 .cache 路径已停用。
 
 ## 验证
 
@@ -33,7 +39,7 @@ python eval/run_eval.py --base-url http://localhost:8000 --questions eval/public
 
 ## 第一轮结果
 
-使用 Python 3.12.14 从 Git 导出的干净副本重建，得到 18,168 条有效明细、35 篇文档和 186 个片段。**全仓 292 项测试及 36 个子测试通过**，其中服务 186 项、评测器 106 项。独立环境首次运行曾遇到一次评测器模拟连接中止，单项和全仓复跑均通过。测试客户端还有一条依赖弃用警告，详见[重跑记录](VERIFICATION.md)。
+使用 Python 3.12.14 从 Git 导出的干净副本重建，得到 18,168 条有效明细、35 篇文档和 186 个片段。**全仓 500 项测试及 36 个子测试通过**，其中服务 394 项、评测器 106 项。独立环境首次运行曾遇到一次评测器模拟连接中止，单项和全仓复跑均通过。测试客户端还有一条依赖弃用警告，详见[重跑记录](VERIFICATION.md)。
 
 | 检查 | 接手原版 | 首次修复 | 最终验证 |
 |---|---:|---:|---:|
@@ -52,9 +58,16 @@ python eval/run_eval.py --base-url http://localhost:8000 --questions eval/public
 - **换库**。三份重编号副本通过 126 次片段检查。另生成 32 套资料，192 次检查同时核对首条来源和数值。
 - **运行稳定性**。12 线程本机 HTTP 实验共 585 次请求，正常和错误响应均符合预期。另测并发启动、重建中断、缓存损坏、整数溢出、重复参数和长日期区间。
 
+### 换数据时需要核对的口径
+
+- 金额按行四舍五入到分。发生精度损失时，健康检查的 cleaning_report.rounded_amounts 给出行数，舍入后为零仍剔除。
+- 维表按规范化编号合并，同键异名保留首条并记录服务告警。请核对冲突名称。知识库同编号优先现行，再比较日期，选择结果见健康检查告警。
+- 无法验证切换日期的明确废止文档不作为现行问答证据。检索接口为了凑足契约数量可能返回零分补位。
+- 支持简单键值头部和普通矩形表格。复杂 YAML、合并单元格、隐含版本关系及未见问法仍需抽查。未接入外部模型，chat 测试使用本地模式。
+
 ### 文档与复现
 
-1. [VERIFICATION.md](VERIFICATION.md) 汇总当前结果、验证命令、适用范围和已知限制。[官方评测原始检查明细](docs/verification/official.json)仅将两个本机路径改成仓库相对路径。
+1. [VERIFICATION.md](VERIFICATION.md) 汇总当前结果、验证命令、适用范围和已知限制。[官方评测原始检查明细](docs/verification/review/official/report.json)仅将两个本机路径改成仓库相对路径。
 2. [DEBUG_LOG.md](DEBUG_LOG.md) 按时间记录假设、失败证据、原始行号、提交、回归和 AI 使用方式。
 3. [RANKING.md](RANKING.md) 保留各次排序实验、实际回退和纠正过程。早期成绩按当时版本记录。
 4. [测试设计](docs/TEST_PLAN.md)、[最终实验明细](docs/verification/)和[历次检索输出](docs/ranking/)可用于复查。

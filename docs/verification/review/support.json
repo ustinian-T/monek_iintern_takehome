@@ -1,0 +1,762 @@
+[
+  {
+    "group": "public",
+    "id": "R01",
+    "query": "外卖订单多久内可以申请退款",
+    "required": [
+      "KB-013#2"
+    ],
+    "positive_hits": [
+      "KB-013#2",
+      "KB-011#5",
+      "KB-061#3",
+      "KB-013#3",
+      "KB-061#2"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R01",
+    "query": "送到家的外卖订单过了多久就不能退款了",
+    "required": [
+      "KB-013#2"
+    ],
+    "positive_hits": [
+      "KB-013#2",
+      "KB-013#4",
+      "KB-061#3",
+      "KB-041#3",
+      "KB-015#2"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "public",
+    "id": "R02",
+    "query": "牛肉poke 含哪些过敏原",
+    "required": [
+      "KB-040#2"
+    ],
+    "positive_hits": [
+      "KB-040#2",
+      "KB-040#1",
+      "KB-031#4",
+      "KB-025#1",
+      "KB-003#3"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R02",
+    "query": "牛肉波奇饭里有什么需要注意的过敏原",
+    "required": [
+      "KB-040#2"
+    ],
+    "positive_hits": [
+      "KB-040#2",
+      "KB-031#4",
+      "KB-003#3",
+      "KB-031#5",
+      "KB-040#1"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "public",
+    "id": "R03",
+    "query": "Super Souper 周五晚上营业到几点",
+    "required": [
+      "KB-062#2"
+    ],
+    "positive_hits": [
+      "KB-062#2",
+      "KB-029#9",
+      "KB-030#3",
+      "KB-042#2",
+      "KB-062#1"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R03",
+    "query": "Super Souper 星期五最晚几点打烊",
+    "required": [
+      "KB-062#2"
+    ],
+    "positive_hits": [
+      "KB-062#2",
+      "KB-030#3",
+      "KB-042#2",
+      "KB-030#4",
+      "KB-027#2"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "public",
+    "id": "R04",
+    "query": "三文鱼那次断供供应商赔了多少钱",
+    "required": [
+      "KB-022#5"
+    ],
+    "positive_hits": [
+      "KB-022#5",
+      "KB-021#3",
+      "KB-024#3",
+      "KB-029#3",
+      "KB-021#1"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R04",
+    "query": "三文鱼供应中断后对方赔付金额是多少",
+    "required": [
+      "KB-022#5"
+    ],
+    "positive_hits": [
+      "KB-022#5",
+      "KB-029#3",
+      "KB-024#3",
+      "KB-021#1",
+      "KB-021#3"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "public",
+    "id": "R05",
+    "query": "发票怎么开",
+    "required": [
+      "KB-061#1"
+    ],
+    "positive_hits": [
+      "KB-061#1",
+      "KB-061#3",
+      "KB-051#4",
+      "KB-053#3",
+      "KB-061#2"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R05",
+    "query": "想要电子发票，应该去哪里操作",
+    "required": [
+      "KB-061#1"
+    ],
+    "positive_hits": [
+      "KB-061#1",
+      "KB-061#2",
+      "KB-040#1",
+      "KB-053#3",
+      "KB-011#2"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "public",
+    "id": "R06",
+    "query": "净营业额怎么算，退款算不算进去",
+    "required": [
+      "KB-001#5"
+    ],
+    "positive_hits": [
+      "KB-001#5",
+      "KB-001#9",
+      "KB-051#4",
+      "KB-001#6",
+      "KB-060#1"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R06",
+    "query": "算净营业额的时候要不要扣掉退款",
+    "required": [
+      "KB-001#5"
+    ],
+    "positive_hits": [
+      "KB-001#5",
+      "KB-050#2",
+      "KB-001#9",
+      "KB-013#4",
+      "KB-029#2"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "public",
+    "id": "R07",
+    "query": "今年 618 牛肉poke 的活动价和目标销量",
+    "required": [
+      "KB-023#3",
+      "KB-023#4"
+    ],
+    "positive_hits": [
+      "KB-023#3",
+      "KB-023#4",
+      "KB-023#5",
+      "KB-024#3",
+      "KB-023#1"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R07",
+    "query": "今年六月十八号牛肉波奇饭卖多少钱，计划卖多少份",
+    "required": [
+      "KB-023#3",
+      "KB-023#4"
+    ],
+    "positive_hits": [
+      "KB-023#3",
+      "KB-023#5",
+      "KB-050#2",
+      "KB-023#4",
+      "KB-031#4"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "public",
+    "id": "R08",
+    "query": "现在单笔充值 500 送多少",
+    "required": [
+      "KB-011#3"
+    ],
+    "positive_hits": [
+      "KB-011#3",
+      "KB-011#4",
+      "KB-011#6",
+      "KB-011#5",
+      "KB-011#7"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R08",
+    "query": "会员一次充五百能赠多少余额",
+    "required": [
+      "KB-011#3"
+    ],
+    "positive_hits": [
+      "KB-011#3",
+      "KB-011#5",
+      "KB-027#4",
+      "KB-011#4",
+      "KB-061#3"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "public",
+    "id": "R09",
+    "query": "味噌拉面在数据库里叫什么",
+    "required": [
+      "KB-003#3"
+    ],
+    "positive_hits": [
+      "KB-003#3",
+      "KB-003#1",
+      "KB-040#2",
+      "KB-030#4",
+      "KB-003#7"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R09",
+    "query": "菜单的味噌拉面对应哪个数据库名称",
+    "required": [
+      "KB-003#3"
+    ],
+    "positive_hits": [
+      "KB-003#3",
+      "KB-040#2",
+      "KB-041#2",
+      "KB-030#4",
+      "KB-003#1"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "public",
+    "id": "R10",
+    "query": "S04 为什么不卖吞拿鱼三明治了",
+    "required": [
+      "KB-029#5"
+    ],
+    "positive_hits": [
+      "KB-029#5",
+      "KB-040#3",
+      "KB-041#2",
+      "KB-029#6",
+      "KB-033#2"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R10",
+    "query": "为什么 S04 把吞拿鱼三明治下架",
+    "required": [
+      "KB-029#5"
+    ],
+    "positive_hits": [
+      "KB-029#5",
+      "KB-040#3",
+      "KB-041#2",
+      "KB-029#6",
+      "KB-033#2"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "public",
+    "id": "R11",
+    "query": "冷萃乌龙茶首月的目标销量是多少",
+    "required": [
+      "KB-028#3"
+    ],
+    "positive_hits": [
+      "KB-028#3",
+      "KB-029#4",
+      "KB-028#1",
+      "KB-040#5",
+      "KB-052#4"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R11",
+    "query": "冷萃乌龙茶上市第一个月计划卖几杯",
+    "required": [
+      "KB-028#3"
+    ],
+    "positive_hits": [
+      "KB-028#3",
+      "KB-028#1",
+      "KB-029#4",
+      "KB-028#2",
+      "KB-028#6"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "public",
+    "id": "R12",
+    "query": "S03 六月停业几天，什么原因",
+    "required": [
+      "KB-020#1",
+      "KB-020#2"
+    ],
+    "positive_hits": [
+      "KB-020#2",
+      "KB-020#1",
+      "KB-051#4",
+      "KB-051#3",
+      "KB-032#5"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R12",
+    "query": "六月 S03 暂停营业的原因和持续天数是什么",
+    "required": [
+      "KB-020#1",
+      "KB-020#2"
+    ],
+    "positive_hits": [
+      "KB-020#2",
+      "KB-020#1",
+      "KB-042#3",
+      "KB-032#3",
+      "KB-016#3"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "public",
+    "id": "R13",
+    "query": "台风那天几点提前闭店",
+    "required": [
+      "KB-026#2"
+    ],
+    "positive_hits": [
+      "KB-026#2",
+      "KB-026#1",
+      "KB-060#2",
+      "KB-029#2",
+      "KB-053#2"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R13",
+    "query": "台风期间全店统一几点停止接单",
+    "required": [
+      "KB-026#2"
+    ],
+    "positive_hits": [
+      "KB-026#2",
+      "KB-062#2",
+      "KB-042#3",
+      "KB-060#2",
+      "KB-029#2"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "public",
+    "id": "R14",
+    "query": "S05 那天为什么只能收现金",
+    "required": [
+      "KB-052#2"
+    ],
+    "positive_hits": [
+      "KB-052#2",
+      "KB-027#4",
+      "KB-027#2",
+      "KB-052#3",
+      "KB-025#4"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R14",
+    "query": "S05 那次刷卡和扫码都不能用是怎么回事",
+    "required": [
+      "KB-052#2"
+    ],
+    "positive_hits": [
+      "KB-052#2",
+      "KB-027#2",
+      "KB-052#1",
+      "KB-001#6",
+      "KB-041#3"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "public",
+    "id": "R15",
+    "query": "员工折扣几折，能不能和活动叠加",
+    "required": [
+      "KB-014#3"
+    ],
+    "positive_hits": [
+      "KB-014#3",
+      "KB-014#4",
+      "KB-014#1",
+      "KB-024#3",
+      "KB-023#3"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "paraphrase",
+    "id": "R15",
+    "query": "员工餐优惠能和促销一起用吗，折扣是多少",
+    "required": [
+      "KB-014#3"
+    ],
+    "positive_hits": [
+      "KB-014#3",
+      "KB-014#1",
+      "KB-014#4",
+      "KB-061#2",
+      "KB-025#4"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "additional",
+    "id": "H01",
+    "query": "昨天忘记打卡了，一个月最多能补几次？",
+    "required": [
+      "KB-016#3"
+    ],
+    "positive_hits": [
+      "KB-016#3",
+      "KB-016#4",
+      "KB-060#2",
+      "KB-013#3",
+      "KB-053#4"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "additional",
+    "id": "H02",
+    "query": "下个月的班表最迟哪天该出来？",
+    "required": [
+      "KB-016#2"
+    ],
+    "positive_hits": [
+      "KB-016#2",
+      "KB-051#2",
+      "KB-016#5",
+      "KB-029#2",
+      "KB-001#3"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "additional",
+    "id": "H03",
+    "query": "想和同事换班，私下说好就行吗？",
+    "required": [
+      "KB-016#2"
+    ],
+    "positive_hits": [
+      "KB-016#2",
+      "KB-041#1",
+      "KB-053#3",
+      "KB-050#3",
+      "KB-052#2"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "additional",
+    "id": "H04",
+    "query": "店里留样和清洁有什么规定？",
+    "required": [
+      "KB-015#5"
+    ],
+    "positive_hits": [
+      "KB-015#5",
+      "KB-060#6",
+      "KB-050#3",
+      "KB-025#4",
+      "KB-015#1"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "additional",
+    "id": "H05",
+    "query": "面包胚缺货最迟几点报给供货方？",
+    "required": [
+      "KB-041#2"
+    ],
+    "positive_hits": [
+      "KB-041#2",
+      "KB-033#4",
+      "KB-033#5",
+      "KB-040#6",
+      "KB-060#2"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "additional",
+    "id": "H06",
+    "query": "青岭送的叶菜下雨会迟到吗？",
+    "required": [
+      "KB-041#2"
+    ],
+    "positive_hits": [
+      "KB-041#2",
+      "KB-016#3",
+      "KB-011#5",
+      "KB-041#1",
+      "KB-011#6"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "additional",
+    "id": "H07",
+    "query": "按以前的口径，实收金额空着要怎么处理？",
+    "required": [
+      "KB-002#4"
+    ],
+    "positive_hits": [
+      "KB-002#4",
+      "KB-001#3",
+      "KB-010#3",
+      "KB-002#5",
+      "KB-012#5"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "additional",
+    "id": "H08",
+    "query": "去年六月十八号做的促销方案在哪？",
+    "required": [
+      "KB-024#*"
+    ],
+    "positive_hits": [
+      "KB-024#2",
+      "KB-024#5",
+      "KB-024#1",
+      "KB-020#2",
+      "KB-023#2"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "additional",
+    "id": "H09",
+    "query": "七月份哪些商品改过价？",
+    "required": [
+      "KB-025#2"
+    ],
+    "positive_hits": [
+      "KB-025#2",
+      "KB-003#3",
+      "KB-040#5",
+      "KB-028#2",
+      "KB-029#8"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "additional",
+    "id": "H10",
+    "query": "会员不想用了，充值赠送的部分也能退钱吗？",
+    "required": [
+      "KB-011#5"
+    ],
+    "positive_hits": [
+      "KB-011#5",
+      "KB-011#6",
+      "KB-023#3",
+      "KB-014#3",
+      "KB-011#3"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "additional",
+    "id": "H11",
+    "query": "旧版退款政策中申请时限是怎么规定的？",
+    "required": [
+      "KB-012#2"
+    ],
+    "positive_hits": [
+      "KB-012#2",
+      "KB-012#1",
+      "KB-012#4",
+      "KB-013#3",
+      "KB-012#3"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  },
+  {
+    "group": "additional",
+    "id": "H12",
+    "query": "想看七月客人的意见汇总，应该查哪份资料？",
+    "required": [
+      "KB-060#*"
+    ],
+    "positive_hits": [
+      "KB-060#6",
+      "KB-060#1",
+      "KB-060#8",
+      "KB-040#1",
+      "KB-001#3"
+    ],
+    "first_supports": true,
+    "missing": [],
+    "passed": true
+  }
+]

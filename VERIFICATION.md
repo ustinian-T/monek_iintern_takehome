@@ -1,6 +1,23 @@
 # 第一轮最终验证记录
 
-本页对应服务提交 c738dcd 和验证脚本提交 a7780ce。早期结果保留在 [DEBUG_LOG.md](DEBUG_LOG.md) 和 [RANKING.md](RANKING.md)。从 Git 导出源码后，在没有旧清洗库和索引的目录重新编译、重建、启动和评测。系统业务日期固定为 2026-09-01。
+## 本次复查，代码 818db08
+
+从 Git 导出到空目录，使用独立 Python 3.12 环境，清空 PYTHONPATH，编译 starter、eval 和 docs，重建后使用真实 HTTP 运行官方评测。保留[本次完整明细](docs/verification/review/)和下方早期结果。报告中的机器绝对路径已替换为相对路径或环境标记。
+
+| 单独核验 | 结果 |
+|---|---|
+| [复查、服务、全仓三次 pytest 输出](docs/verification/review/pytest.txt) | 复查 172/172，服务 394/394，全仓 500/500，另有 36 个子测试通过。三个集合有包含关系。仅见测试客户端弃用警告 |
+| [官方 HTTP](docs/verification/review/official/report.md) | 22/22，健康检查 18,168 行、35 篇、186 段 |
+| [片段证据](docs/verification/review/support.json) | 42/42，另存原问、追加问法和敏感性实验 |
+| [换库](docs/verification/review/corpora.json) | 重编号 126/126，合成 192/192。中途有 [32 个失败](docs/verification/review/history-regression.json) |
+| [独立对账](docs/verification/review/sales.json) | 真实数据加 64 套生成账本，50,352 次汇总和 63,805 条日记录全部相符 |
+| [真实 HTTP 并发](docs/verification/review/http.json) | 585 次请求符合预期，包括预期的 400 和 422 |
+
+复现命令沿用下方步骤。仅跑复查可在 starter 执行 python -m pytest tests -q -k test_review_ 。敏感性实验在根目录执行 python docs/ranking/sensitivity.py starter/var/sensitivity.json 。若需核对首次失败，使用提交 620e2bc 的独立副本，见[原始清单](docs/verification/review-before.txt)。新增测试不要求大模型凭据。当前结果不能估计未知数据上的通过率。
+
+## 早期基线与可复现实验
+
+以下历史记录对应服务提交 c738dcd 和验证脚本提交 a7780ce。早期结果保留在 [DEBUG_LOG.md](DEBUG_LOG.md) 和 [RANKING.md](RANKING.md)。从 Git 导出源码后，在没有旧清洗库和索引的目录重新编译、重建、启动和评测。系统业务日期固定为 2026-09-01。
 
 另建独立虚拟环境，清空 PYTHONPATH，仅按 starter/requirements.txt 安装。pip check 未发现依赖冲突。实际版本见 [tested-versions.txt](docs/verification/tested-versions.txt)。该文件用于复现实验，不要求其他环境一律采用 Windows 上的同一组依赖。
 
@@ -97,4 +114,4 @@ python docs/verification/verify_http.py starter/var/http.json
 
 - 重建仍按停服、替换输入、重建、确认成功、启动的顺序执行。数据库和索引分别原子替换，不构成跨文件事务。若第二个文件发布失败，应排除错误并重新完成整次重建后再启动。首次初始化锁只在单一服务进程内有效。
 - 排序使用词项、资料元数据和有限的语义规则。无明确关联、跨多跳、版本链缺失、全新术语和复杂数字写法仍可能排错。零分补位不能作答。未收到第二轮真实数据。
-- 本次修复范围沿用四个约定接口。仓库自带的其他测试也已运行，未验证需外部大模型凭据的在线问答。对未来任意数据、机器故障和未知输入不作零缺陷承诺。
+- 官方评测覆盖四个约定接口，本次另测本地 chat。仓库自带的其他测试也已运行，未验证需外部大模型凭据的在线问答。对未来任意数据、机器故障和未知输入不作零缺陷承诺。
