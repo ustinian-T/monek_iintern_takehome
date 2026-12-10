@@ -195,3 +195,42 @@ def test_store_code_next_to_chinese(tmp_path):
     hits = search(tmp_path, docs, "请问S87店有休息区吗")
     assert any(h.doc_id == "KB-831" and h.score > 0 for h in hits)
     assert all(h.score == 0 for h in search(tmp_path, docs, "xs87z"))
+
+
+def test_subject_beats_repeated_ambiguous_word(tmp_path):
+    # 同一动词有多个业务含义，重复动词不应压过两个独立的主体线索。
+    docs = {
+        821: "迟到管理。迟到须登记，迟到累计扣分。",
+        822: "远帆物流负责陶器运输，雪天可能延误。",
+    }
+    assert "远帆" in search(tmp_path, docs, "远帆送陶器遇雪会迟到吗")[0].text
+
+
+def test_deadline_not_archive(tmp_path):
+    docs = {811: "# 月报\n月报按季度归档。\n## 发布\n每月 17 日前公布次月月报。"}
+    assert "17 日" in search(tmp_path, docs, "下个月的月报最晚哪天出来")[0].text
+
+
+@pytest.mark.parametrize("number", ["三百", "３００", "300"])
+def test_spelled_amount(tmp_path, number):
+    # 避免只识别公开数据里出现的金额。
+    docs = {801: "会员余额可以转移。", 802: "会员单次充值满 300 元赠 22 元。"}
+    assert "22 元" in search(tmp_path, docs, f"会员充{number}能赠多少余额")[0].text
+
+
+def test_discount_evidence(tmp_path):
+    docs = {
+        801: "# 优惠\n合作伙伴优惠管理办法。\n## 使用\n到店享 8 折，不与其他活动叠加。"
+    }
+    assert (
+        "8 折" in search(tmp_path, docs, "合作伙伴优惠折扣是多少，能一起用吗")[0].text
+    )
+
+
+def test_history_prefers_retired_rule(tmp_path):
+    docs = {
+        801: "---\nsuperseded_by: KB-802\n---\n缺失费用按原价补录。",
+        802: "---\neffective_from: 2026-07-01\n---\n费用空着如何处理？费用空着直接排除，每笔不得填 1 元。",
+    }
+    assert "补录" in search(tmp_path, docs, "按以前的规定费用空着如何处理")[0].text
+    assert "直接排除" in search(tmp_path, docs, "现在费用空着如何处理")[0].text
