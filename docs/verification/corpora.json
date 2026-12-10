@@ -1,0 +1,3708 @@
+{
+  "replacement": {
+    "checked": 126,
+    "failed": 0,
+    "runs": {
+      "17": [
+        {
+          "group": "public",
+          "id": "R01",
+          "query": "外卖订单多久内可以申请退款",
+          "required": [
+            "KB-3253#2"
+          ],
+          "positive_hits": [
+            "KB-3253#2",
+            "KB-10002#1",
+            "KB-6200#5",
+            "KB-9846#3",
+            "KB-3253#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R01",
+          "query": "送到家的外卖订单过了多久就不能退款了",
+          "required": [
+            "KB-3253#2"
+          ],
+          "positive_hits": [
+            "KB-3253#2",
+            "KB-10002#1",
+            "KB-3253#4",
+            "KB-9846#3",
+            "KB-9730#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R02",
+          "query": "牛肉poke 含哪些过敏原",
+          "required": [
+            "KB-3472#2"
+          ],
+          "positive_hits": [
+            "KB-3472#2",
+            "KB-3472#1",
+            "KB-9311#4",
+            "KB-1441#1",
+            "KB-5971#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R02",
+          "query": "牛肉波奇饭里有什么需要注意的过敏原",
+          "required": [
+            "KB-3472#2"
+          ],
+          "positive_hits": [
+            "KB-3472#2",
+            "KB-9311#4",
+            "KB-5971#3",
+            "KB-9311#5",
+            "KB-3472#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R03",
+          "query": "Super Souper 周五晚上营业到几点",
+          "required": [
+            "KB-6990#2"
+          ],
+          "positive_hits": [
+            "KB-6990#2",
+            "KB-10001#1",
+            "KB-5135#9",
+            "KB-2341#3",
+            "KB-4440#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R03",
+          "query": "Super Souper 星期五最晚几点打烊",
+          "required": [
+            "KB-6990#2"
+          ],
+          "positive_hits": [
+            "KB-6990#2",
+            "KB-10001#1",
+            "KB-2341#3",
+            "KB-4440#2",
+            "KB-2341#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R04",
+          "query": "三文鱼那次断供供应商赔了多少钱",
+          "required": [
+            "KB-9850#5"
+          ],
+          "positive_hits": [
+            "KB-9850#5",
+            "KB-3862#3",
+            "KB-2804#3",
+            "KB-5135#3",
+            "KB-3862#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R04",
+          "query": "三文鱼供应中断后对方赔付金额是多少",
+          "required": [
+            "KB-9850#5"
+          ],
+          "positive_hits": [
+            "KB-9850#5",
+            "KB-5135#3",
+            "KB-2804#3",
+            "KB-3862#1",
+            "KB-3862#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R05",
+          "query": "发票怎么开",
+          "required": [
+            "KB-9846#1"
+          ],
+          "positive_hits": [
+            "KB-9846#1",
+            "KB-9846#3",
+            "KB-2133#4",
+            "KB-7712#3",
+            "KB-9846#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R05",
+          "query": "想要电子发票，应该去哪里操作",
+          "required": [
+            "KB-9846#1"
+          ],
+          "positive_hits": [
+            "KB-9846#1",
+            "KB-9846#2",
+            "KB-3472#1",
+            "KB-7712#3",
+            "KB-6200#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R06",
+          "query": "净营业额怎么算，退款算不算进去",
+          "required": [
+            "KB-9552#5"
+          ],
+          "positive_hits": [
+            "KB-9552#5",
+            "KB-9552#9",
+            "KB-2133#4",
+            "KB-9552#6",
+            "KB-6423#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R06",
+          "query": "算净营业额的时候要不要扣掉退款",
+          "required": [
+            "KB-9552#5"
+          ],
+          "positive_hits": [
+            "KB-9552#5",
+            "KB-3023#2",
+            "KB-9552#9",
+            "KB-3253#4",
+            "KB-5135#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R07",
+          "query": "今年 618 牛肉poke 的活动价和目标销量",
+          "required": [
+            "KB-5559#3",
+            "KB-5559#4"
+          ],
+          "positive_hits": [
+            "KB-5559#3",
+            "KB-5559#4",
+            "KB-5559#5",
+            "KB-2804#3",
+            "KB-5559#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R07",
+          "query": "今年六月十八号牛肉波奇饭卖多少钱，计划卖多少份",
+          "required": [
+            "KB-5559#3",
+            "KB-5559#4"
+          ],
+          "positive_hits": [
+            "KB-5559#3",
+            "KB-5559#5",
+            "KB-3023#2",
+            "KB-5559#4",
+            "KB-9311#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R08",
+          "query": "现在单笔充值 500 送多少",
+          "required": [
+            "KB-6200#3"
+          ],
+          "positive_hits": [
+            "KB-6200#3",
+            "KB-6200#4",
+            "KB-6200#6",
+            "KB-6200#5",
+            "KB-6200#7"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R08",
+          "query": "会员一次充五百能赠多少余额",
+          "required": [
+            "KB-6200#3"
+          ],
+          "positive_hits": [
+            "KB-6200#3",
+            "KB-6200#5",
+            "KB-7294#4",
+            "KB-6200#4",
+            "KB-9846#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R09",
+          "query": "味噌拉面在数据库里叫什么",
+          "required": [
+            "KB-5971#3"
+          ],
+          "positive_hits": [
+            "KB-5971#3",
+            "KB-5971#1",
+            "KB-3472#2",
+            "KB-2341#4",
+            "KB-5971#7"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R09",
+          "query": "菜单的味噌拉面对应哪个数据库名称",
+          "required": [
+            "KB-5971#3"
+          ],
+          "positive_hits": [
+            "KB-5971#3",
+            "KB-3472#2",
+            "KB-9730#2",
+            "KB-2341#4",
+            "KB-5971#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R10",
+          "query": "S04 为什么不卖吞拿鱼三明治了",
+          "required": [
+            "KB-5135#5"
+          ],
+          "positive_hits": [
+            "KB-5135#5",
+            "KB-3472#3",
+            "KB-9730#2",
+            "KB-5135#6",
+            "KB-3320#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R10",
+          "query": "为什么 S04 把吞拿鱼三明治下架",
+          "required": [
+            "KB-5135#5"
+          ],
+          "positive_hits": [
+            "KB-5135#5",
+            "KB-3472#3",
+            "KB-9730#2",
+            "KB-5135#6",
+            "KB-3320#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R11",
+          "query": "冷萃乌龙茶首月的目标销量是多少",
+          "required": [
+            "KB-7874#3"
+          ],
+          "positive_hits": [
+            "KB-7874#3",
+            "KB-5135#4",
+            "KB-7874#1",
+            "KB-3472#5",
+            "KB-6065#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R11",
+          "query": "冷萃乌龙茶上市第一个月计划卖几杯",
+          "required": [
+            "KB-7874#3"
+          ],
+          "positive_hits": [
+            "KB-7874#3",
+            "KB-7874#1",
+            "KB-5135#4",
+            "KB-7874#2",
+            "KB-7874#6"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R12",
+          "query": "S03 六月停业几天，什么原因",
+          "required": [
+            "KB-5745#1",
+            "KB-5745#2"
+          ],
+          "positive_hits": [
+            "KB-5745#2",
+            "KB-5745#1",
+            "KB-2133#4",
+            "KB-2133#3",
+            "KB-8767#5"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R12",
+          "query": "六月 S03 暂停营业的原因和持续天数是什么",
+          "required": [
+            "KB-5745#1",
+            "KB-5745#2"
+          ],
+          "positive_hits": [
+            "KB-5745#2",
+            "KB-5745#1",
+            "KB-4440#3",
+            "KB-8767#3",
+            "KB-4220#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R13",
+          "query": "台风那天几点提前闭店",
+          "required": [
+            "KB-5078#2"
+          ],
+          "positive_hits": [
+            "KB-5078#2",
+            "KB-5078#1",
+            "KB-6423#2",
+            "KB-5135#2",
+            "KB-7712#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R13",
+          "query": "台风期间全店统一几点停止接单",
+          "required": [
+            "KB-5078#2"
+          ],
+          "positive_hits": [
+            "KB-5078#2",
+            "KB-6990#2",
+            "KB-4440#3",
+            "KB-6423#2",
+            "KB-5135#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R14",
+          "query": "S05 那天为什么只能收现金",
+          "required": [
+            "KB-6065#2"
+          ],
+          "positive_hits": [
+            "KB-6065#2",
+            "KB-7294#4",
+            "KB-7294#2",
+            "KB-6065#3",
+            "KB-1441#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R14",
+          "query": "S05 那次刷卡和扫码都不能用是怎么回事",
+          "required": [
+            "KB-6065#2"
+          ],
+          "positive_hits": [
+            "KB-6065#2",
+            "KB-7294#2",
+            "KB-6065#1",
+            "KB-9552#6",
+            "KB-9730#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R15",
+          "query": "员工折扣几折，能不能和活动叠加",
+          "required": [
+            "KB-2018#3"
+          ],
+          "positive_hits": [
+            "KB-2018#3",
+            "KB-2018#4",
+            "KB-2018#1",
+            "KB-2804#3",
+            "KB-5559#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R15",
+          "query": "员工餐优惠能和促销一起用吗，折扣是多少",
+          "required": [
+            "KB-2018#3"
+          ],
+          "positive_hits": [
+            "KB-2018#3",
+            "KB-2018#1",
+            "KB-2018#4",
+            "KB-9846#2",
+            "KB-1441#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H01",
+          "query": "昨天忘记打卡了，一个月最多能补几次？",
+          "required": [
+            "KB-4220#3"
+          ],
+          "positive_hits": [
+            "KB-4220#3",
+            "KB-4220#4",
+            "KB-6423#2",
+            "KB-3253#3",
+            "KB-7712#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H02",
+          "query": "下个月的班表最迟哪天该出来？",
+          "required": [
+            "KB-4220#2"
+          ],
+          "positive_hits": [
+            "KB-4220#2",
+            "KB-2133#2",
+            "KB-4220#5",
+            "KB-5135#2",
+            "KB-9552#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H03",
+          "query": "想和同事换班，私下说好就行吗？",
+          "required": [
+            "KB-4220#2"
+          ],
+          "positive_hits": [
+            "KB-4220#2",
+            "KB-9730#1",
+            "KB-7712#3",
+            "KB-3023#3",
+            "KB-6065#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H04",
+          "query": "店里留样和清洁有什么规定？",
+          "required": [
+            "KB-3291#5"
+          ],
+          "positive_hits": [
+            "KB-3291#5",
+            "KB-6423#6",
+            "KB-3023#3",
+            "KB-1441#4",
+            "KB-3291#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H05",
+          "query": "面包胚缺货最迟几点报给供货方？",
+          "required": [
+            "KB-9730#2"
+          ],
+          "positive_hits": [
+            "KB-9730#2",
+            "KB-3320#4",
+            "KB-3320#5",
+            "KB-3472#6",
+            "KB-6423#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H06",
+          "query": "青岭送的叶菜下雨会迟到吗？",
+          "required": [
+            "KB-9730#2"
+          ],
+          "positive_hits": [
+            "KB-9730#2",
+            "KB-4220#3",
+            "KB-6200#5",
+            "KB-9730#1",
+            "KB-6200#6"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H07",
+          "query": "按以前的口径，实收金额空着要怎么处理？",
+          "required": [
+            "KB-7785#4"
+          ],
+          "positive_hits": [
+            "KB-7785#4",
+            "KB-9552#3",
+            "KB-9218#3",
+            "KB-7785#5",
+            "KB-7579#5"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H08",
+          "query": "去年六月十八号做的促销方案在哪？",
+          "required": [
+            "KB-2804#*"
+          ],
+          "positive_hits": [
+            "KB-2804#2",
+            "KB-2804#5",
+            "KB-2804#1",
+            "KB-5745#2",
+            "KB-5559#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H09",
+          "query": "七月份哪些商品改过价？",
+          "required": [
+            "KB-1441#2"
+          ],
+          "positive_hits": [
+            "KB-1441#2",
+            "KB-5971#3",
+            "KB-3472#5",
+            "KB-7874#2",
+            "KB-5135#8"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H10",
+          "query": "会员不想用了，充值赠送的部分也能退钱吗？",
+          "required": [
+            "KB-6200#5"
+          ],
+          "positive_hits": [
+            "KB-6200#5",
+            "KB-6200#6",
+            "KB-5559#3",
+            "KB-2018#3",
+            "KB-6200#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H11",
+          "query": "旧版退款政策中申请时限是怎么规定的？",
+          "required": [
+            "KB-7579#2"
+          ],
+          "positive_hits": [
+            "KB-7579#2",
+            "KB-7579#1",
+            "KB-7579#4",
+            "KB-3253#3",
+            "KB-7579#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H12",
+          "query": "想看七月客人的意见汇总，应该查哪份资料？",
+          "required": [
+            "KB-6423#*"
+          ],
+          "positive_hits": [
+            "KB-6423#6",
+            "KB-6423#1",
+            "KB-10001#1",
+            "KB-6423#8",
+            "KB-3472#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        }
+      ],
+      "83": [
+        {
+          "group": "public",
+          "id": "R01",
+          "query": "外卖订单多久内可以申请退款",
+          "required": [
+            "KB-4312#2"
+          ],
+          "positive_hits": [
+            "KB-4312#2",
+            "KB-10002#1",
+            "KB-6781#5",
+            "KB-8644#3",
+            "KB-4312#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R01",
+          "query": "送到家的外卖订单过了多久就不能退款了",
+          "required": [
+            "KB-4312#2"
+          ],
+          "positive_hits": [
+            "KB-4312#2",
+            "KB-10002#1",
+            "KB-4312#4",
+            "KB-8644#3",
+            "KB-1726#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R02",
+          "query": "牛肉poke 含哪些过敏原",
+          "required": [
+            "KB-3732#2"
+          ],
+          "positive_hits": [
+            "KB-3732#2",
+            "KB-3732#1",
+            "KB-8449#4",
+            "KB-3848#1",
+            "KB-2453#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R02",
+          "query": "牛肉波奇饭里有什么需要注意的过敏原",
+          "required": [
+            "KB-3732#2"
+          ],
+          "positive_hits": [
+            "KB-3732#2",
+            "KB-8449#4",
+            "KB-2453#3",
+            "KB-8449#5",
+            "KB-3732#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R03",
+          "query": "Super Souper 周五晚上营业到几点",
+          "required": [
+            "KB-3098#2"
+          ],
+          "positive_hits": [
+            "KB-3098#2",
+            "KB-10001#1",
+            "KB-7727#9",
+            "KB-8819#3",
+            "KB-1499#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R03",
+          "query": "Super Souper 星期五最晚几点打烊",
+          "required": [
+            "KB-3098#2"
+          ],
+          "positive_hits": [
+            "KB-3098#2",
+            "KB-10001#1",
+            "KB-8819#3",
+            "KB-1499#2",
+            "KB-8819#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R04",
+          "query": "三文鱼那次断供供应商赔了多少钱",
+          "required": [
+            "KB-1805#5"
+          ],
+          "positive_hits": [
+            "KB-1805#5",
+            "KB-1563#3",
+            "KB-4099#3",
+            "KB-7727#3",
+            "KB-1563#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R04",
+          "query": "三文鱼供应中断后对方赔付金额是多少",
+          "required": [
+            "KB-1805#5"
+          ],
+          "positive_hits": [
+            "KB-1805#5",
+            "KB-7727#3",
+            "KB-4099#3",
+            "KB-1563#1",
+            "KB-1563#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R05",
+          "query": "发票怎么开",
+          "required": [
+            "KB-8644#1"
+          ],
+          "positive_hits": [
+            "KB-8644#1",
+            "KB-8644#3",
+            "KB-7333#4",
+            "KB-6196#3",
+            "KB-8644#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R05",
+          "query": "想要电子发票，应该去哪里操作",
+          "required": [
+            "KB-8644#1"
+          ],
+          "positive_hits": [
+            "KB-8644#1",
+            "KB-8644#2",
+            "KB-3732#1",
+            "KB-6196#3",
+            "KB-6781#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R06",
+          "query": "净营业额怎么算，退款算不算进去",
+          "required": [
+            "KB-9129#5"
+          ],
+          "positive_hits": [
+            "KB-9129#5",
+            "KB-9129#9",
+            "KB-7333#4",
+            "KB-9129#6",
+            "KB-1325#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R06",
+          "query": "算净营业额的时候要不要扣掉退款",
+          "required": [
+            "KB-9129#5"
+          ],
+          "positive_hits": [
+            "KB-9129#5",
+            "KB-6720#2",
+            "KB-9129#9",
+            "KB-4312#4",
+            "KB-7727#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R07",
+          "query": "今年 618 牛肉poke 的活动价和目标销量",
+          "required": [
+            "KB-4476#3",
+            "KB-4476#4"
+          ],
+          "positive_hits": [
+            "KB-4476#3",
+            "KB-4476#4",
+            "KB-4476#5",
+            "KB-4099#3",
+            "KB-4476#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R07",
+          "query": "今年六月十八号牛肉波奇饭卖多少钱，计划卖多少份",
+          "required": [
+            "KB-4476#3",
+            "KB-4476#4"
+          ],
+          "positive_hits": [
+            "KB-4476#3",
+            "KB-4476#5",
+            "KB-6720#2",
+            "KB-4476#4",
+            "KB-8449#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R08",
+          "query": "现在单笔充值 500 送多少",
+          "required": [
+            "KB-6781#3"
+          ],
+          "positive_hits": [
+            "KB-6781#3",
+            "KB-6781#4",
+            "KB-6781#6",
+            "KB-6781#5",
+            "KB-6781#7"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R08",
+          "query": "会员一次充五百能赠多少余额",
+          "required": [
+            "KB-6781#3"
+          ],
+          "positive_hits": [
+            "KB-6781#3",
+            "KB-6781#5",
+            "KB-2355#4",
+            "KB-6781#4",
+            "KB-8644#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R09",
+          "query": "味噌拉面在数据库里叫什么",
+          "required": [
+            "KB-2453#3"
+          ],
+          "positive_hits": [
+            "KB-2453#3",
+            "KB-2453#1",
+            "KB-3732#2",
+            "KB-8819#4",
+            "KB-2453#7"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R09",
+          "query": "菜单的味噌拉面对应哪个数据库名称",
+          "required": [
+            "KB-2453#3"
+          ],
+          "positive_hits": [
+            "KB-2453#3",
+            "KB-3732#2",
+            "KB-1726#2",
+            "KB-8819#4",
+            "KB-2453#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R10",
+          "query": "S04 为什么不卖吞拿鱼三明治了",
+          "required": [
+            "KB-7727#5"
+          ],
+          "positive_hits": [
+            "KB-7727#5",
+            "KB-3732#3",
+            "KB-1726#2",
+            "KB-7727#6",
+            "KB-8220#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R10",
+          "query": "为什么 S04 把吞拿鱼三明治下架",
+          "required": [
+            "KB-7727#5"
+          ],
+          "positive_hits": [
+            "KB-7727#5",
+            "KB-3732#3",
+            "KB-1726#2",
+            "KB-7727#6",
+            "KB-8220#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R11",
+          "query": "冷萃乌龙茶首月的目标销量是多少",
+          "required": [
+            "KB-1894#3"
+          ],
+          "positive_hits": [
+            "KB-1894#3",
+            "KB-7727#4",
+            "KB-1894#1",
+            "KB-3732#5",
+            "KB-4054#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R11",
+          "query": "冷萃乌龙茶上市第一个月计划卖几杯",
+          "required": [
+            "KB-1894#3"
+          ],
+          "positive_hits": [
+            "KB-1894#3",
+            "KB-1894#1",
+            "KB-7727#4",
+            "KB-1894#2",
+            "KB-1894#6"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R12",
+          "query": "S03 六月停业几天，什么原因",
+          "required": [
+            "KB-7200#1",
+            "KB-7200#2"
+          ],
+          "positive_hits": [
+            "KB-7200#2",
+            "KB-7200#1",
+            "KB-7333#4",
+            "KB-7333#3",
+            "KB-6266#5"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R12",
+          "query": "六月 S03 暂停营业的原因和持续天数是什么",
+          "required": [
+            "KB-7200#1",
+            "KB-7200#2"
+          ],
+          "positive_hits": [
+            "KB-7200#2",
+            "KB-7200#1",
+            "KB-1499#3",
+            "KB-6266#3",
+            "KB-8304#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R13",
+          "query": "台风那天几点提前闭店",
+          "required": [
+            "KB-6061#2"
+          ],
+          "positive_hits": [
+            "KB-6061#2",
+            "KB-6061#1",
+            "KB-1325#2",
+            "KB-7727#2",
+            "KB-6196#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R13",
+          "query": "台风期间全店统一几点停止接单",
+          "required": [
+            "KB-6061#2"
+          ],
+          "positive_hits": [
+            "KB-6061#2",
+            "KB-3098#2",
+            "KB-1499#3",
+            "KB-1325#2",
+            "KB-7727#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R14",
+          "query": "S05 那天为什么只能收现金",
+          "required": [
+            "KB-4054#2"
+          ],
+          "positive_hits": [
+            "KB-4054#2",
+            "KB-2355#4",
+            "KB-2355#2",
+            "KB-4054#3",
+            "KB-3848#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R14",
+          "query": "S05 那次刷卡和扫码都不能用是怎么回事",
+          "required": [
+            "KB-4054#2"
+          ],
+          "positive_hits": [
+            "KB-4054#2",
+            "KB-2355#2",
+            "KB-4054#1",
+            "KB-9129#6",
+            "KB-1726#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R15",
+          "query": "员工折扣几折，能不能和活动叠加",
+          "required": [
+            "KB-8789#3"
+          ],
+          "positive_hits": [
+            "KB-8789#3",
+            "KB-8789#4",
+            "KB-8789#1",
+            "KB-4099#3",
+            "KB-4476#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R15",
+          "query": "员工餐优惠能和促销一起用吗，折扣是多少",
+          "required": [
+            "KB-8789#3"
+          ],
+          "positive_hits": [
+            "KB-8789#3",
+            "KB-8789#1",
+            "KB-8789#4",
+            "KB-8644#2",
+            "KB-3848#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H01",
+          "query": "昨天忘记打卡了，一个月最多能补几次？",
+          "required": [
+            "KB-8304#3"
+          ],
+          "positive_hits": [
+            "KB-8304#3",
+            "KB-8304#4",
+            "KB-1325#2",
+            "KB-4312#3",
+            "KB-6196#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H02",
+          "query": "下个月的班表最迟哪天该出来？",
+          "required": [
+            "KB-8304#2"
+          ],
+          "positive_hits": [
+            "KB-8304#2",
+            "KB-7333#2",
+            "KB-8304#5",
+            "KB-7727#2",
+            "KB-9129#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H03",
+          "query": "想和同事换班，私下说好就行吗？",
+          "required": [
+            "KB-8304#2"
+          ],
+          "positive_hits": [
+            "KB-8304#2",
+            "KB-1726#1",
+            "KB-6196#3",
+            "KB-6720#3",
+            "KB-4054#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H04",
+          "query": "店里留样和清洁有什么规定？",
+          "required": [
+            "KB-4765#5"
+          ],
+          "positive_hits": [
+            "KB-4765#5",
+            "KB-1325#6",
+            "KB-6720#3",
+            "KB-3848#4",
+            "KB-4765#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H05",
+          "query": "面包胚缺货最迟几点报给供货方？",
+          "required": [
+            "KB-1726#2"
+          ],
+          "positive_hits": [
+            "KB-1726#2",
+            "KB-8220#4",
+            "KB-8220#5",
+            "KB-3732#6",
+            "KB-1325#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H06",
+          "query": "青岭送的叶菜下雨会迟到吗？",
+          "required": [
+            "KB-1726#2"
+          ],
+          "positive_hits": [
+            "KB-1726#2",
+            "KB-8304#3",
+            "KB-6781#5",
+            "KB-1726#1",
+            "KB-6781#6"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H07",
+          "query": "按以前的口径，实收金额空着要怎么处理？",
+          "required": [
+            "KB-8535#4"
+          ],
+          "positive_hits": [
+            "KB-8535#4",
+            "KB-9129#3",
+            "KB-3515#3",
+            "KB-8535#5",
+            "KB-5936#5"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H08",
+          "query": "去年六月十八号做的促销方案在哪？",
+          "required": [
+            "KB-4099#*"
+          ],
+          "positive_hits": [
+            "KB-4099#2",
+            "KB-4099#5",
+            "KB-4099#1",
+            "KB-7200#2",
+            "KB-4476#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H09",
+          "query": "七月份哪些商品改过价？",
+          "required": [
+            "KB-3848#2"
+          ],
+          "positive_hits": [
+            "KB-3848#2",
+            "KB-2453#3",
+            "KB-3732#5",
+            "KB-1894#2",
+            "KB-7727#8"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H10",
+          "query": "会员不想用了，充值赠送的部分也能退钱吗？",
+          "required": [
+            "KB-6781#5"
+          ],
+          "positive_hits": [
+            "KB-6781#5",
+            "KB-6781#6",
+            "KB-4476#3",
+            "KB-8789#3",
+            "KB-6781#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H11",
+          "query": "旧版退款政策中申请时限是怎么规定的？",
+          "required": [
+            "KB-5936#2"
+          ],
+          "positive_hits": [
+            "KB-5936#2",
+            "KB-5936#1",
+            "KB-5936#4",
+            "KB-4312#3",
+            "KB-5936#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H12",
+          "query": "想看七月客人的意见汇总，应该查哪份资料？",
+          "required": [
+            "KB-1325#*"
+          ],
+          "positive_hits": [
+            "KB-1325#6",
+            "KB-1325#1",
+            "KB-10001#1",
+            "KB-1325#8",
+            "KB-3732#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        }
+      ],
+      "197": [
+        {
+          "group": "public",
+          "id": "R01",
+          "query": "外卖订单多久内可以申请退款",
+          "required": [
+            "KB-7776#2"
+          ],
+          "positive_hits": [
+            "KB-7776#2",
+            "KB-10002#1",
+            "KB-3496#5",
+            "KB-7817#3",
+            "KB-7776#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R01",
+          "query": "送到家的外卖订单过了多久就不能退款了",
+          "required": [
+            "KB-7776#2"
+          ],
+          "positive_hits": [
+            "KB-7776#2",
+            "KB-10002#1",
+            "KB-7776#4",
+            "KB-7817#3",
+            "KB-5880#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R02",
+          "query": "牛肉poke 含哪些过敏原",
+          "required": [
+            "KB-8880#2"
+          ],
+          "positive_hits": [
+            "KB-8880#2",
+            "KB-8880#1",
+            "KB-5736#4",
+            "KB-8470#1",
+            "KB-3171#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R02",
+          "query": "牛肉波奇饭里有什么需要注意的过敏原",
+          "required": [
+            "KB-8880#2"
+          ],
+          "positive_hits": [
+            "KB-8880#2",
+            "KB-5736#4",
+            "KB-3171#3",
+            "KB-5736#5",
+            "KB-8880#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R03",
+          "query": "Super Souper 周五晚上营业到几点",
+          "required": [
+            "KB-3675#2"
+          ],
+          "positive_hits": [
+            "KB-3675#2",
+            "KB-10001#1",
+            "KB-4648#9",
+            "KB-4130#3",
+            "KB-2266#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R03",
+          "query": "Super Souper 星期五最晚几点打烊",
+          "required": [
+            "KB-3675#2"
+          ],
+          "positive_hits": [
+            "KB-3675#2",
+            "KB-10001#1",
+            "KB-4130#3",
+            "KB-2266#2",
+            "KB-4130#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R04",
+          "query": "三文鱼那次断供供应商赔了多少钱",
+          "required": [
+            "KB-2921#5"
+          ],
+          "positive_hits": [
+            "KB-2921#5",
+            "KB-4073#3",
+            "KB-8939#3",
+            "KB-4648#3",
+            "KB-4073#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R04",
+          "query": "三文鱼供应中断后对方赔付金额是多少",
+          "required": [
+            "KB-2921#5"
+          ],
+          "positive_hits": [
+            "KB-2921#5",
+            "KB-4648#3",
+            "KB-8939#3",
+            "KB-4073#1",
+            "KB-4073#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R05",
+          "query": "发票怎么开",
+          "required": [
+            "KB-7817#1"
+          ],
+          "positive_hits": [
+            "KB-7817#1",
+            "KB-7817#3",
+            "KB-8781#4",
+            "KB-6800#3",
+            "KB-7817#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R05",
+          "query": "想要电子发票，应该去哪里操作",
+          "required": [
+            "KB-7817#1"
+          ],
+          "positive_hits": [
+            "KB-7817#1",
+            "KB-7817#2",
+            "KB-8880#1",
+            "KB-6800#3",
+            "KB-3496#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R06",
+          "query": "净营业额怎么算，退款算不算进去",
+          "required": [
+            "KB-9845#5"
+          ],
+          "positive_hits": [
+            "KB-9845#5",
+            "KB-9845#9",
+            "KB-8781#4",
+            "KB-9845#6",
+            "KB-4973#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R06",
+          "query": "算净营业额的时候要不要扣掉退款",
+          "required": [
+            "KB-9845#5"
+          ],
+          "positive_hits": [
+            "KB-9845#5",
+            "KB-4925#2",
+            "KB-9845#9",
+            "KB-7776#4",
+            "KB-4648#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R07",
+          "query": "今年 618 牛肉poke 的活动价和目标销量",
+          "required": [
+            "KB-1640#3",
+            "KB-1640#4"
+          ],
+          "positive_hits": [
+            "KB-1640#3",
+            "KB-1640#4",
+            "KB-1640#5",
+            "KB-8939#3",
+            "KB-1640#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R07",
+          "query": "今年六月十八号牛肉波奇饭卖多少钱，计划卖多少份",
+          "required": [
+            "KB-1640#3",
+            "KB-1640#4"
+          ],
+          "positive_hits": [
+            "KB-1640#3",
+            "KB-1640#5",
+            "KB-4925#2",
+            "KB-1640#4",
+            "KB-5736#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R08",
+          "query": "现在单笔充值 500 送多少",
+          "required": [
+            "KB-3496#3"
+          ],
+          "positive_hits": [
+            "KB-3496#3",
+            "KB-3496#4",
+            "KB-3496#6",
+            "KB-3496#5",
+            "KB-3496#7"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R08",
+          "query": "会员一次充五百能赠多少余额",
+          "required": [
+            "KB-3496#3"
+          ],
+          "positive_hits": [
+            "KB-3496#3",
+            "KB-3496#5",
+            "KB-4347#4",
+            "KB-3496#4",
+            "KB-7817#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R09",
+          "query": "味噌拉面在数据库里叫什么",
+          "required": [
+            "KB-3171#3"
+          ],
+          "positive_hits": [
+            "KB-3171#3",
+            "KB-3171#1",
+            "KB-8880#2",
+            "KB-4130#4",
+            "KB-3171#7"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R09",
+          "query": "菜单的味噌拉面对应哪个数据库名称",
+          "required": [
+            "KB-3171#3"
+          ],
+          "positive_hits": [
+            "KB-3171#3",
+            "KB-8880#2",
+            "KB-5880#2",
+            "KB-4130#4",
+            "KB-3171#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R10",
+          "query": "S04 为什么不卖吞拿鱼三明治了",
+          "required": [
+            "KB-4648#5"
+          ],
+          "positive_hits": [
+            "KB-4648#5",
+            "KB-8880#3",
+            "KB-5880#2",
+            "KB-4648#6",
+            "KB-9649#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R10",
+          "query": "为什么 S04 把吞拿鱼三明治下架",
+          "required": [
+            "KB-4648#5"
+          ],
+          "positive_hits": [
+            "KB-4648#5",
+            "KB-8880#3",
+            "KB-5880#2",
+            "KB-4648#6",
+            "KB-9649#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R11",
+          "query": "冷萃乌龙茶首月的目标销量是多少",
+          "required": [
+            "KB-7815#3"
+          ],
+          "positive_hits": [
+            "KB-7815#3",
+            "KB-4648#4",
+            "KB-7815#1",
+            "KB-8880#5",
+            "KB-9124#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R11",
+          "query": "冷萃乌龙茶上市第一个月计划卖几杯",
+          "required": [
+            "KB-7815#3"
+          ],
+          "positive_hits": [
+            "KB-7815#3",
+            "KB-7815#1",
+            "KB-4648#4",
+            "KB-7815#2",
+            "KB-7815#6"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R12",
+          "query": "S03 六月停业几天，什么原因",
+          "required": [
+            "KB-1346#1",
+            "KB-1346#2"
+          ],
+          "positive_hits": [
+            "KB-1346#2",
+            "KB-1346#1",
+            "KB-8781#4",
+            "KB-8781#3",
+            "KB-9904#5"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R12",
+          "query": "六月 S03 暂停营业的原因和持续天数是什么",
+          "required": [
+            "KB-1346#1",
+            "KB-1346#2"
+          ],
+          "positive_hits": [
+            "KB-1346#2",
+            "KB-1346#1",
+            "KB-2266#3",
+            "KB-9904#3",
+            "KB-5944#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R13",
+          "query": "台风那天几点提前闭店",
+          "required": [
+            "KB-2619#2"
+          ],
+          "positive_hits": [
+            "KB-2619#2",
+            "KB-2619#1",
+            "KB-4973#2",
+            "KB-4648#2",
+            "KB-6800#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R13",
+          "query": "台风期间全店统一几点停止接单",
+          "required": [
+            "KB-2619#2"
+          ],
+          "positive_hits": [
+            "KB-2619#2",
+            "KB-3675#2",
+            "KB-2266#3",
+            "KB-4973#2",
+            "KB-4648#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R14",
+          "query": "S05 那天为什么只能收现金",
+          "required": [
+            "KB-9124#2"
+          ],
+          "positive_hits": [
+            "KB-9124#2",
+            "KB-4347#4",
+            "KB-4347#2",
+            "KB-9124#3",
+            "KB-8470#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R14",
+          "query": "S05 那次刷卡和扫码都不能用是怎么回事",
+          "required": [
+            "KB-9124#2"
+          ],
+          "positive_hits": [
+            "KB-9124#2",
+            "KB-4347#2",
+            "KB-9124#1",
+            "KB-9845#6",
+            "KB-5880#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "public",
+          "id": "R15",
+          "query": "员工折扣几折，能不能和活动叠加",
+          "required": [
+            "KB-9083#3"
+          ],
+          "positive_hits": [
+            "KB-9083#3",
+            "KB-9083#4",
+            "KB-9083#1",
+            "KB-8939#3",
+            "KB-1640#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "paraphrase",
+          "id": "R15",
+          "query": "员工餐优惠能和促销一起用吗，折扣是多少",
+          "required": [
+            "KB-9083#3"
+          ],
+          "positive_hits": [
+            "KB-9083#3",
+            "KB-9083#1",
+            "KB-9083#4",
+            "KB-7817#2",
+            "KB-8470#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H01",
+          "query": "昨天忘记打卡了，一个月最多能补几次？",
+          "required": [
+            "KB-5944#3"
+          ],
+          "positive_hits": [
+            "KB-5944#3",
+            "KB-5944#4",
+            "KB-4973#2",
+            "KB-7776#3",
+            "KB-6800#4"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H02",
+          "query": "下个月的班表最迟哪天该出来？",
+          "required": [
+            "KB-5944#2"
+          ],
+          "positive_hits": [
+            "KB-5944#2",
+            "KB-8781#2",
+            "KB-5944#5",
+            "KB-4648#2",
+            "KB-9845#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H03",
+          "query": "想和同事换班，私下说好就行吗？",
+          "required": [
+            "KB-5944#2"
+          ],
+          "positive_hits": [
+            "KB-5944#2",
+            "KB-5880#1",
+            "KB-6800#3",
+            "KB-4925#3",
+            "KB-9124#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H04",
+          "query": "店里留样和清洁有什么规定？",
+          "required": [
+            "KB-9885#5"
+          ],
+          "positive_hits": [
+            "KB-9885#5",
+            "KB-4973#6",
+            "KB-4925#3",
+            "KB-8470#4",
+            "KB-9885#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H05",
+          "query": "面包胚缺货最迟几点报给供货方？",
+          "required": [
+            "KB-5880#2"
+          ],
+          "positive_hits": [
+            "KB-5880#2",
+            "KB-9649#4",
+            "KB-9649#5",
+            "KB-8880#6",
+            "KB-4973#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H06",
+          "query": "青岭送的叶菜下雨会迟到吗？",
+          "required": [
+            "KB-5880#2"
+          ],
+          "positive_hits": [
+            "KB-5880#2",
+            "KB-5944#3",
+            "KB-3496#5",
+            "KB-5880#1",
+            "KB-3496#6"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H07",
+          "query": "按以前的口径，实收金额空着要怎么处理？",
+          "required": [
+            "KB-1251#4"
+          ],
+          "positive_hits": [
+            "KB-1251#4",
+            "KB-9845#3",
+            "KB-3770#3",
+            "KB-1251#5",
+            "KB-9028#5"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H08",
+          "query": "去年六月十八号做的促销方案在哪？",
+          "required": [
+            "KB-8939#*"
+          ],
+          "positive_hits": [
+            "KB-8939#2",
+            "KB-8939#5",
+            "KB-8939#1",
+            "KB-1346#2",
+            "KB-1640#2"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H09",
+          "query": "七月份哪些商品改过价？",
+          "required": [
+            "KB-8470#2"
+          ],
+          "positive_hits": [
+            "KB-8470#2",
+            "KB-3171#3",
+            "KB-8880#5",
+            "KB-7815#2",
+            "KB-4648#8"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H10",
+          "query": "会员不想用了，充值赠送的部分也能退钱吗？",
+          "required": [
+            "KB-3496#5"
+          ],
+          "positive_hits": [
+            "KB-3496#5",
+            "KB-3496#6",
+            "KB-1640#3",
+            "KB-9083#3",
+            "KB-3496#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H11",
+          "query": "旧版退款政策中申请时限是怎么规定的？",
+          "required": [
+            "KB-9028#2"
+          ],
+          "positive_hits": [
+            "KB-9028#2",
+            "KB-9028#1",
+            "KB-9028#4",
+            "KB-7776#3",
+            "KB-9028#3"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        },
+        {
+          "group": "additional",
+          "id": "H12",
+          "query": "想看七月客人的意见汇总，应该查哪份资料？",
+          "required": [
+            "KB-4973#*"
+          ],
+          "positive_hits": [
+            "KB-4973#6",
+            "KB-4973#1",
+            "KB-10001#1",
+            "KB-4973#8",
+            "KB-8880#1"
+          ],
+          "first_supports": true,
+          "missing": [],
+          "passed": true
+        }
+      ]
+    }
+  },
+  "generated": {
+    "checked": 192,
+    "failed": 0,
+    "runs": {
+      "0": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-964",
+          "fact": "20 元",
+          "first": "KB-964#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-494",
+          "fact": "26 元",
+          "first": "KB-494#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-530",
+          "fact": "USD 22",
+          "first": "KB-530#1",
+          "passed": true
+        },
+        {
+          "query": "临江艺馆星期三几点关闭",
+          "expected": "KB-141",
+          "fact": "20:05",
+          "first": "KB-141#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-623",
+          "fact": "28 人",
+          "first": "KB-623#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-597",
+          "fact": "14 日",
+          "first": "KB-597#2",
+          "passed": true
+        }
+      ],
+      "1": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-237",
+          "fact": "25 元",
+          "first": "KB-237#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-682",
+          "fact": "26 元",
+          "first": "KB-682#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-921",
+          "fact": "USD 23",
+          "first": "KB-921#1",
+          "passed": true
+        },
+        {
+          "query": "临江艺馆星期一几点关闭",
+          "expected": "KB-882",
+          "fact": "16:25",
+          "first": "KB-882#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-361",
+          "fact": "27 人",
+          "first": "KB-361#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-220",
+          "fact": "14 日",
+          "first": "KB-220#2",
+          "passed": true
+        }
+      ],
+      "2": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-983",
+          "fact": "19 元",
+          "first": "KB-983#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-969",
+          "fact": "17 元",
+          "first": "KB-969#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-193",
+          "fact": "USD 12",
+          "first": "KB-193#1",
+          "passed": true
+        },
+        {
+          "query": "云湖展厅星期六几点关闭",
+          "expected": "KB-186",
+          "fact": "17:25",
+          "first": "KB-186#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-955",
+          "fact": "20 人",
+          "first": "KB-955#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-273",
+          "fact": "21 日",
+          "first": "KB-273#2",
+          "passed": true
+        }
+      ],
+      "3": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-343",
+          "fact": "11 元",
+          "first": "KB-343#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-706",
+          "fact": "26 元",
+          "first": "KB-706#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-233",
+          "fact": "USD 19",
+          "first": "KB-233#1",
+          "passed": true
+        },
+        {
+          "query": "青禾书社星期四几点关闭",
+          "expected": "KB-478",
+          "fact": "17:45",
+          "first": "KB-478#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-585",
+          "fact": "27 人",
+          "first": "KB-585#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-740",
+          "fact": "14 日",
+          "first": "KB-740#2",
+          "passed": true
+        }
+      ],
+      "4": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-341",
+          "fact": "11 元",
+          "first": "KB-341#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-410",
+          "fact": "23 元",
+          "first": "KB-410#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-838",
+          "fact": "USD 20",
+          "first": "KB-838#1",
+          "passed": true
+        },
+        {
+          "query": "青禾书社星期五几点关闭",
+          "expected": "KB-505",
+          "fact": "16:05",
+          "first": "KB-505#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-258",
+          "fact": "27 人",
+          "first": "KB-258#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-192",
+          "fact": "25 日",
+          "first": "KB-192#2",
+          "passed": true
+        }
+      ],
+      "5": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-737",
+          "fact": "25 元",
+          "first": "KB-737#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-361",
+          "fact": "18 元",
+          "first": "KB-361#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-467",
+          "fact": "USD 12",
+          "first": "KB-467#1",
+          "passed": true
+        },
+        {
+          "query": "青禾书社星期四几点关闭",
+          "expected": "KB-914",
+          "fact": "16:25",
+          "first": "KB-914#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-961",
+          "fact": "28 人",
+          "first": "KB-961#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-857",
+          "fact": "13 日",
+          "first": "KB-857#2",
+          "passed": true
+        }
+      ],
+      "6": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-912",
+          "fact": "15 元",
+          "first": "KB-912#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-687",
+          "fact": "26 元",
+          "first": "KB-687#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-182",
+          "fact": "USD 22",
+          "first": "KB-182#1",
+          "passed": true
+        },
+        {
+          "query": "青禾书社星期四几点关闭",
+          "expected": "KB-596",
+          "fact": "16:25",
+          "first": "KB-596#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-367",
+          "fact": "16 人",
+          "first": "KB-367#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-137",
+          "fact": "23 日",
+          "first": "KB-137#2",
+          "passed": true
+        }
+      ],
+      "7": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-431",
+          "fact": "22 元",
+          "first": "KB-431#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-254",
+          "fact": "12 元",
+          "first": "KB-254#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-766",
+          "fact": "USD 17",
+          "first": "KB-766#1",
+          "passed": true
+        },
+        {
+          "query": "青禾书社星期一几点关闭",
+          "expected": "KB-149",
+          "fact": "19:25",
+          "first": "KB-149#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-940",
+          "fact": "11 人",
+          "first": "KB-940#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-648",
+          "fact": "27 日",
+          "first": "KB-648#2",
+          "passed": true
+        }
+      ],
+      "8": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-332",
+          "fact": "18 元",
+          "first": "KB-332#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-479",
+          "fact": "27 元",
+          "first": "KB-479#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-229",
+          "fact": "USD 17",
+          "first": "KB-229#1",
+          "passed": true
+        },
+        {
+          "query": "风铃工坊星期四几点关闭",
+          "expected": "KB-297",
+          "fact": "16:25",
+          "first": "KB-297#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-144",
+          "fact": "26 人",
+          "first": "KB-144#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-187",
+          "fact": "21 日",
+          "first": "KB-187#2",
+          "passed": true
+        }
+      ],
+      "9": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-574",
+          "fact": "21 元",
+          "first": "KB-574#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-727",
+          "fact": "27 元",
+          "first": "KB-727#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-373",
+          "fact": "USD 25",
+          "first": "KB-373#1",
+          "passed": true
+        },
+        {
+          "query": "青禾书社星期五几点关闭",
+          "expected": "KB-241",
+          "fact": "16:25",
+          "first": "KB-241#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-987",
+          "fact": "26 人",
+          "first": "KB-987#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-792",
+          "fact": "20 日",
+          "first": "KB-792#2",
+          "passed": true
+        }
+      ],
+      "10": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-685",
+          "fact": "19 元",
+          "first": "KB-685#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-133",
+          "fact": "16 元",
+          "first": "KB-133#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-594",
+          "fact": "USD 12",
+          "first": "KB-594#1",
+          "passed": true
+        },
+        {
+          "query": "临江艺馆星期二几点关闭",
+          "expected": "KB-691",
+          "fact": "18:05",
+          "first": "KB-691#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-311",
+          "fact": "28 人",
+          "first": "KB-311#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-573",
+          "fact": "18 日",
+          "first": "KB-573#2",
+          "passed": true
+        }
+      ],
+      "11": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-563",
+          "fact": "16 元",
+          "first": "KB-563#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-986",
+          "fact": "27 元",
+          "first": "KB-986#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-977",
+          "fact": "USD 26",
+          "first": "KB-977#1",
+          "passed": true
+        },
+        {
+          "query": "风铃工坊星期一几点关闭",
+          "expected": "KB-899",
+          "fact": "22:05",
+          "first": "KB-899#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-562",
+          "fact": "21 人",
+          "first": "KB-562#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-620",
+          "fact": "20 日",
+          "first": "KB-620#2",
+          "passed": true
+        }
+      ],
+      "12": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-585",
+          "fact": "22 元",
+          "first": "KB-585#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-375",
+          "fact": "26 元",
+          "first": "KB-375#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-641",
+          "fact": "USD 19",
+          "first": "KB-641#1",
+          "passed": true
+        },
+        {
+          "query": "青禾书社星期五几点关闭",
+          "expected": "KB-782",
+          "fact": "19:45",
+          "first": "KB-782#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-246",
+          "fact": "21 人",
+          "first": "KB-246#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-490",
+          "fact": "23 日",
+          "first": "KB-490#2",
+          "passed": true
+        }
+      ],
+      "13": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-365",
+          "fact": "15 元",
+          "first": "KB-365#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-397",
+          "fact": "18 元",
+          "first": "KB-397#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-800",
+          "fact": "USD 16",
+          "first": "KB-800#1",
+          "passed": true
+        },
+        {
+          "query": "风铃工坊星期六几点关闭",
+          "expected": "KB-921",
+          "fact": "20:05",
+          "first": "KB-921#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-290",
+          "fact": "13 人",
+          "first": "KB-290#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-767",
+          "fact": "12 日",
+          "first": "KB-767#2",
+          "passed": true
+        }
+      ],
+      "14": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-209",
+          "fact": "20 元",
+          "first": "KB-209#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-730",
+          "fact": "13 元",
+          "first": "KB-730#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-873",
+          "fact": "USD 25",
+          "first": "KB-873#1",
+          "passed": true
+        },
+        {
+          "query": "云湖展厅星期四几点关闭",
+          "expected": "KB-767",
+          "fact": "21:25",
+          "first": "KB-767#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-352",
+          "fact": "15 人",
+          "first": "KB-352#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-377",
+          "fact": "18 日",
+          "first": "KB-377#2",
+          "passed": true
+        }
+      ],
+      "15": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-313",
+          "fact": "15 元",
+          "first": "KB-313#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-111",
+          "fact": "22 元",
+          "first": "KB-111#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-853",
+          "fact": "USD 18",
+          "first": "KB-853#1",
+          "passed": true
+        },
+        {
+          "query": "青禾书社星期三几点关闭",
+          "expected": "KB-137",
+          "fact": "19:45",
+          "first": "KB-137#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-344",
+          "fact": "12 人",
+          "first": "KB-344#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-117",
+          "fact": "16 日",
+          "first": "KB-117#2",
+          "passed": true
+        }
+      ],
+      "16": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-470",
+          "fact": "19 元",
+          "first": "KB-470#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-580",
+          "fact": "18 元",
+          "first": "KB-580#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-391",
+          "fact": "USD 27",
+          "first": "KB-391#1",
+          "passed": true
+        },
+        {
+          "query": "临江艺馆星期六几点关闭",
+          "expected": "KB-526",
+          "fact": "18:25",
+          "first": "KB-526#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-557",
+          "fact": "11 人",
+          "first": "KB-557#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-105",
+          "fact": "15 日",
+          "first": "KB-105#2",
+          "passed": true
+        }
+      ],
+      "17": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-634",
+          "fact": "14 元",
+          "first": "KB-634#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-524",
+          "fact": "11 元",
+          "first": "KB-524#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-410",
+          "fact": "USD 18",
+          "first": "KB-410#1",
+          "passed": true
+        },
+        {
+          "query": "云湖展厅星期三几点关闭",
+          "expected": "KB-474",
+          "fact": "21:25",
+          "first": "KB-474#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-278",
+          "fact": "17 人",
+          "first": "KB-278#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-884",
+          "fact": "24 日",
+          "first": "KB-884#2",
+          "passed": true
+        }
+      ],
+      "18": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-285",
+          "fact": "16 元",
+          "first": "KB-285#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-225",
+          "fact": "26 元",
+          "first": "KB-225#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-559",
+          "fact": "USD 20",
+          "first": "KB-559#1",
+          "passed": true
+        },
+        {
+          "query": "临江艺馆星期六几点关闭",
+          "expected": "KB-442",
+          "fact": "17:25",
+          "first": "KB-442#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-302",
+          "fact": "18 人",
+          "first": "KB-302#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-601",
+          "fact": "15 日",
+          "first": "KB-601#2",
+          "passed": true
+        }
+      ],
+      "19": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-793",
+          "fact": "27 元",
+          "first": "KB-793#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-144",
+          "fact": "20 元",
+          "first": "KB-144#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-632",
+          "fact": "USD 15",
+          "first": "KB-632#1",
+          "passed": true
+        },
+        {
+          "query": "云湖展厅星期四几点关闭",
+          "expected": "KB-223",
+          "fact": "16:25",
+          "first": "KB-223#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-304",
+          "fact": "28 人",
+          "first": "KB-304#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-502",
+          "fact": "26 日",
+          "first": "KB-502#2",
+          "passed": true
+        }
+      ],
+      "20": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-840",
+          "fact": "21 元",
+          "first": "KB-840#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-802",
+          "fact": "16 元",
+          "first": "KB-802#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-884",
+          "fact": "USD 11",
+          "first": "KB-884#1",
+          "passed": true
+        },
+        {
+          "query": "青禾书社星期二几点关闭",
+          "expected": "KB-254",
+          "fact": "16:05",
+          "first": "KB-254#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-790",
+          "fact": "17 人",
+          "first": "KB-790#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-750",
+          "fact": "25 日",
+          "first": "KB-750#2",
+          "passed": true
+        }
+      ],
+      "21": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-268",
+          "fact": "27 元",
+          "first": "KB-268#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-528",
+          "fact": "16 元",
+          "first": "KB-528#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-750",
+          "fact": "USD 18",
+          "first": "KB-750#1",
+          "passed": true
+        },
+        {
+          "query": "临江艺馆星期五几点关闭",
+          "expected": "KB-388",
+          "fact": "16:25",
+          "first": "KB-388#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-963",
+          "fact": "23 人",
+          "first": "KB-963#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-321",
+          "fact": "11 日",
+          "first": "KB-321#2",
+          "passed": true
+        }
+      ],
+      "22": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-243",
+          "fact": "13 元",
+          "first": "KB-243#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-348",
+          "fact": "18 元",
+          "first": "KB-348#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-727",
+          "fact": "USD 19",
+          "first": "KB-727#1",
+          "passed": true
+        },
+        {
+          "query": "云湖展厅星期五几点关闭",
+          "expected": "KB-557",
+          "fact": "20:05",
+          "first": "KB-557#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-818",
+          "fact": "11 人",
+          "first": "KB-818#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-223",
+          "fact": "16 日",
+          "first": "KB-223#2",
+          "passed": true
+        }
+      ],
+      "23": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-898",
+          "fact": "27 元",
+          "first": "KB-898#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-396",
+          "fact": "22 元",
+          "first": "KB-396#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-185",
+          "fact": "USD 15",
+          "first": "KB-185#1",
+          "passed": true
+        },
+        {
+          "query": "临江艺馆星期一几点关闭",
+          "expected": "KB-117",
+          "fact": "18:25",
+          "first": "KB-117#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-414",
+          "fact": "28 人",
+          "first": "KB-414#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-533",
+          "fact": "14 日",
+          "first": "KB-533#2",
+          "passed": true
+        }
+      ],
+      "24": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-829",
+          "fact": "13 元",
+          "first": "KB-829#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-492",
+          "fact": "15 元",
+          "first": "KB-492#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-696",
+          "fact": "USD 20",
+          "first": "KB-696#1",
+          "passed": true
+        },
+        {
+          "query": "风铃工坊星期四几点关闭",
+          "expected": "KB-286",
+          "fact": "16:25",
+          "first": "KB-286#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-271",
+          "fact": "22 人",
+          "first": "KB-271#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-298",
+          "fact": "23 日",
+          "first": "KB-298#2",
+          "passed": true
+        }
+      ],
+      "25": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-486",
+          "fact": "19 元",
+          "first": "KB-486#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-886",
+          "fact": "12 元",
+          "first": "KB-886#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-115",
+          "fact": "USD 20",
+          "first": "KB-115#1",
+          "passed": true
+        },
+        {
+          "query": "青禾书社星期一几点关闭",
+          "expected": "KB-319",
+          "fact": "16:45",
+          "first": "KB-319#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-751",
+          "fact": "26 人",
+          "first": "KB-751#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-584",
+          "fact": "17 日",
+          "first": "KB-584#2",
+          "passed": true
+        }
+      ],
+      "26": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-865",
+          "fact": "26 元",
+          "first": "KB-865#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-307",
+          "fact": "12 元",
+          "first": "KB-307#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-310",
+          "fact": "USD 16",
+          "first": "KB-310#1",
+          "passed": true
+        },
+        {
+          "query": "风铃工坊星期四几点关闭",
+          "expected": "KB-542",
+          "fact": "17:45",
+          "first": "KB-542#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-657",
+          "fact": "21 人",
+          "first": "KB-657#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-158",
+          "fact": "17 日",
+          "first": "KB-158#2",
+          "passed": true
+        }
+      ],
+      "27": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-764",
+          "fact": "28 元",
+          "first": "KB-764#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-591",
+          "fact": "21 元",
+          "first": "KB-591#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-383",
+          "fact": "USD 19",
+          "first": "KB-383#1",
+          "passed": true
+        },
+        {
+          "query": "云湖展厅星期二几点关闭",
+          "expected": "KB-392",
+          "fact": "22:25",
+          "first": "KB-392#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-175",
+          "fact": "16 人",
+          "first": "KB-175#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-166",
+          "fact": "24 日",
+          "first": "KB-166#2",
+          "passed": true
+        }
+      ],
+      "28": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-215",
+          "fact": "25 元",
+          "first": "KB-215#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-860",
+          "fact": "24 元",
+          "first": "KB-860#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-658",
+          "fact": "USD 17",
+          "first": "KB-658#1",
+          "passed": true
+        },
+        {
+          "query": "风铃工坊星期二几点关闭",
+          "expected": "KB-711",
+          "fact": "19:05",
+          "first": "KB-711#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-282",
+          "fact": "14 人",
+          "first": "KB-282#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-331",
+          "fact": "13 日",
+          "first": "KB-331#2",
+          "passed": true
+        }
+      ],
+      "29": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-661",
+          "fact": "23 元",
+          "first": "KB-661#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-177",
+          "fact": "24 元",
+          "first": "KB-177#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-712",
+          "fact": "USD 11",
+          "first": "KB-712#1",
+          "passed": true
+        },
+        {
+          "query": "云湖展厅星期六几点关闭",
+          "expected": "KB-965",
+          "fact": "22:25",
+          "first": "KB-965#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-395",
+          "fact": "26 人",
+          "first": "KB-395#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-188",
+          "fact": "12 日",
+          "first": "KB-188#2",
+          "passed": true
+        }
+      ],
+      "30": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-652",
+          "fact": "19 元",
+          "first": "KB-652#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-927",
+          "fact": "12 元",
+          "first": "KB-927#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-725",
+          "fact": "USD 23",
+          "first": "KB-725#1",
+          "passed": true
+        },
+        {
+          "query": "风铃工坊星期四几点关闭",
+          "expected": "KB-130",
+          "fact": "17:05",
+          "first": "KB-130#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-769",
+          "fact": "17 人",
+          "first": "KB-769#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-946",
+          "fact": "21 日",
+          "first": "KB-946#2",
+          "passed": true
+        }
+      ],
+      "31": [
+        {
+          "query": "以前的器材寄存收费是多少",
+          "expected": "KB-112",
+          "fact": "14 元",
+          "first": "KB-112#1",
+          "passed": true
+        },
+        {
+          "query": "现在器材寄存收费是多少",
+          "expected": "KB-580",
+          "fact": "18 元",
+          "first": "KB-580#1",
+          "passed": true
+        },
+        {
+          "query": "展柜破损赔了多少钱",
+          "expected": "KB-882",
+          "fact": "USD 15",
+          "first": "KB-882#1",
+          "passed": true
+        },
+        {
+          "query": "风铃工坊星期一几点关闭",
+          "expected": "KB-502",
+          "fact": "16:45",
+          "first": "KB-502#1",
+          "passed": true
+        },
+        {
+          "query": "手作课程报名限额几人",
+          "expected": "KB-800",
+          "fact": "13 人",
+          "first": "KB-800#1",
+          "passed": true
+        },
+        {
+          "query": "下个月的预约安排哪天发布",
+          "expected": "KB-144",
+          "fact": "22 日",
+          "first": "KB-144#2",
+          "passed": true
+        }
+      ]
+    }
+  }
+}
