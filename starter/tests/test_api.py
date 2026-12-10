@@ -78,7 +78,9 @@ def test_chat_empty_question(client):
 
 
 def test_chat_trace_id(client):
-    response = client.post("/api/chat", json={"session_id": "t", "question": "6 月营业额"})
+    response = client.post(
+        "/api/chat", json={"session_id": "t", "question": "6 月营业额"}
+    )
     trace_id = response.json()["trace_id"]
     assert trace_id
     assert client.get("/api/trace/%s" % trace_id).status_code == 200

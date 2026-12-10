@@ -1,4 +1,5 @@
 """All HTTP tests exercise the real retriever. Keep generated files local to each fixture."""
+
 import sqlite3
 import sys
 from pathlib import Path
@@ -49,8 +50,13 @@ def shop(tmp_path_factory):
     """)
     db.close()
     with pytest.MonkeyPatch.context() as patch:
-        for key, value in dict(DATA_DIR=root, KB_DIR=kb, VAR_DIR=root / "out",
-                               TODAY="2026-09-01", LLM_API_KEY="").items():
+        for key, value in {
+            "DATA_DIR": root,
+            "KB_DIR": kb,
+            "VAR_DIR": root / "out",
+            "TODAY": "2026-09-01",
+            "LLM_API_KEY": "",
+        }.items():
             patch.setenv(key, str(value))
         patch.setattr(config, "PROJECT_DIR", root)
         patch.setattr(server, "_service", None)
