@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Optional
 
-SUPPORTED_SUFFIXES = {".md", ".markdown"}
+SUPPORTED_SUFFIXES = {".md", ".markdown", ".txt", ".html", ".htm"}
 
 #: 文件名开头的编号就是 doc_id，与文件格式无关（契约 §0）。
 _DOC_ID = re.compile(r"^(KB-\d+)")
@@ -128,7 +128,7 @@ class _VisibleText(HTMLParser):
 
 def decode_bytes(raw: bytes, path: Path, warnings: list[str]) -> str:
     """先试 UTF-8，失败再试 GB18030（T6：KB-062 是 GBK 导出）。"""
-    for encoding in ("utf-8", "gb18030"):
+    for encoding in ("utf-8-sig", "gb18030"):
         try:
             return raw.decode(encoding)
         except UnicodeDecodeError:
@@ -237,9 +237,9 @@ def load_document(path: Path) -> Optional[Document]:
         meta = {"title": html_title.split("-")[0].strip() or html_title}
 
     match = _DOC_ID.match(path.name)
-    doc_id = str(meta.get("doc_id") or (match.group(1) if match else "")).strip()
-    if not doc_id:
+    if not match:
         return None
+    doc_id = match.group(1)
 
     declared = meta.get("stores")
     stores = declared or _sorted_unique(_STORE_CODE.findall(text))
@@ -275,6 +275,12 @@ def _guess_type(filename: str, text: str) -> str:
     return "文档"
 
 
+def document_paths(kb_dir: Path):
+    for path in sorted(kb_dir.rglob("*")):
+        if path.is_file() and not path.name.startswith(".") and path.suffix.lower() in SUPPORTED_SUFFIXES:
+            yield path
+
+
 def load_knowledge_base(kb_dir: Path) -> tuple[list[Document], list[str]]:
     """加载整个知识库目录，返回（文档列表，告警列表）。"""
     documents: list[Document] = []
@@ -282,11 +288,7 @@ def load_knowledge_base(kb_dir: Path) -> tuple[list[Document], list[str]]:
     seen: dict[str, Path] = {}
     if not kb_dir.exists():
         return documents, ["知识库目录不存在：%s" % kb_dir]
-    for path in sorted(kb_dir.rglob("*")):
-        if not path.is_file() or path.name.startswith("."):
-            continue
-        if path.suffix.lower() not in SUPPORTED_SUFFIXES:
-            continue
+    for path in document_paths(kb_dir):
         document = load_document(path)
         if document is None:
             warnings.append("跳过没有 KB 编号的文件：%s" % path.name)

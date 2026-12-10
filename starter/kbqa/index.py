@@ -12,18 +12,23 @@ from typing import Optional
 
 from .aliases import AliasTable, build_alias_table
 from .chunker import CHUNKER_VERSION, Chunk, chunk_documents
-from .loader import Document, load_knowledge_base
+from .loader import Document, document_paths, load_knowledge_base
 from .tokenizer import TOKENIZER_VERSION, tokenize
 
-INDEX_VERSION = "bm25-3"
+INDEX_VERSION = "bm25-4"
 K1 = 1.5
 B = 0.75
 
 
 def content_key(kb_dir: Path) -> str:
-    """缓存键：三个版本号拼起来哈希一下。改了切块或分词，键就变，缓存自动失效。"""
+    """缓存键覆盖算法版本、相对路径和文件内容，改名或等长编辑也会失效。"""
     digest = hashlib.sha256()
     digest.update(("%s|%s|%s\n" % (INDEX_VERSION, CHUNKER_VERSION, TOKENIZER_VERSION)).encode())
+    for path in document_paths(kb_dir):
+        name = path.relative_to(kb_dir).as_posix().encode()
+        digest.update(len(name).to_bytes(8, "big"))
+        digest.update(name)
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
     return digest.hexdigest()
 
 
@@ -158,7 +163,7 @@ class BM25Index:
 
 def build_index(kb_dir: Path) -> BM25Index:
     documents, warnings = load_knowledge_base(kb_dir)
-    chunks = list({chunk.doc_id: chunk for chunk in chunk_documents(documents)}.values())
+    chunks = chunk_documents(documents)
     docs_meta = {document.doc_id: document.meta() for document in documents}
     aliases = build_alias_table(documents)
     texts = {document.doc_id: document.text for document in documents}
@@ -178,7 +183,7 @@ def load_index(kb_dir: Path, path: Path, rebuild: bool = False) -> BM25Index:
         try:
             with path.open(encoding="utf-8") as handle:
                 payload = json.load(handle)
-            if payload.get("key") == key and payload.get("version") == INDEX_VERSION:
+            if isinstance(payload, dict) and payload.get("key") == key and payload.get("version") == INDEX_VERSION:
                 return BM25Index.from_json(payload)
         except (ValueError, KeyError, TypeError):
             pass
