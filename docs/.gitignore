@@ -1,0 +1,2 @@
+# Offline checks import each other. Keep bytecode out of the evidence directory.
+__pycache__/
