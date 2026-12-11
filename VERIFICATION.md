@@ -1,5 +1,26 @@
 # 第一轮最终验证记录
 
+## 第四轮复查
+
+验证对象为服务提交 `68556d9`。从 Git archive 导出到空目录，使用 Python 3.12 执行 compileall 和重建。原始 18,506 条记录中保留 18,168 条，索引为 35 篇文档、186 个片段。复查夹具的业务日期为 2026-06-15，公开数据沿用 2026-09-01，两套数据分开加载。
+
+| 检查 | 结果 |
+|---|---|
+| 首批专项与扩充 | 原版本首批 36 项全部失败，扩到 59 项后 51 失败、8 通过。修复版 59 项全部通过，含跨店订单去重、闰日、时间覆盖、并列、负销量、撤销筛选及工具证据回放。[专项源码](starter/tests/test_review4_combinations.py) |
+| 全仓 | 804 项通过，另有 36 个子测试通过。FastAPI TestClient 提示一条依赖弃用警告。[pytest 输出](docs/verification/fourth/pytest.txt) |
+| 原探针 | 主探针 45 次问答，边界 9 次，品类 7 次，支付 8 次，变体 36 次。共 105 次，包含重复问句和多轮会话。逐题对照与自动断言分别留存。[修前与修后输出](docs/verification/fourth/probe-replay.json) |
+| 公开 HTTP 评测 | 22/22，含 6 个指标题、15 个检索题和 1 个健康检查。公开集不含 chat 题。[官方逐题报告](docs/verification/fourth/official/report.md) |
+| 证据与换库检索 | 42/42、126/126、192/192。[证据检查](docs/verification/fourth/support.json) · [换库结果](docs/verification/fourth/corpora.json) |
+| 独立账本与并发 | 50,352 次汇总与 63,805 条日记录核对通过；585 次 HTTP 请求符合预期。[账本对照](docs/verification/fourth/sales.json) · [并发记录](docs/verification/fourth/http.json) |
+
+以下命令在装好项目依赖的 Python 3.12 环境中，从仓库根目录执行。专项用例自动创建临时账本、知识库和会话，不需要大模型 Key。
+
+```sh
+python -m compileall -q starter/kbqa starter/tests
+python -m pytest -q starter/tests/test_review4_combinations.py
+python -m pytest -q starter/tests eval/tests
+```
+
 ## 第三轮复查
 
 代码 e89c538 从 Git 导出到空目录，在独立 Python 3.12 环境运行编译、重建和全仓测试。第三轮测试使用原探针里的独立门店、商品、销售和知识库，日期固定为 2026-12-01。下方早期表格保留当时运行的历史数字。
