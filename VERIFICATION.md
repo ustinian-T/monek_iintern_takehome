@@ -1,5 +1,27 @@
 # 第一轮最终验证记录
 
+## 第五轮复查
+
+从服务提交 `0def123` 导出干净副本，在独立 Python 3.12 环境编译、重建并运行。作业原库重建保留 18,168 条交易，生成 35 篇文档的 186 个片段。专项夹具独立设置自己的账本、文档和业务日期。
+
+| 检查 | 实测结果 |
+|---|---|
+| 第五轮专项 | 130/130。包含四家门店逐一与原始账本对照，以及四店和全店口径 × 六商品的 30 种现价范围。跨闰日及跨年检查比较周的每一天。这些断言计入全仓总数。[测试源码](starter/tests/test_review5.py) |
+| 全仓测试 | 934 passed，另有 36 个子测试通过。FastAPI TestClient 输出一条依赖弃用警告。[完整输出](docs/verification/fifth/pytest.txt) |
+| 原探针回放 | 主探针 35 问、变体 13 问、价格范围 2 问。在修前和修后使用相同账本及业务日期；保留原探针的文本输出和工具参数。[50 次问答对照](docs/verification/fifth/replay.json) |
+| 官方公开评测 | 真实 HTTP，22/22。包括 6 道指标题、15 道检索题和健康检查，chat 由专项及全仓测试另验。[逐题报告](docs/verification/fifth/official/report.md) |
+| 排序与替换知识库 | 15 道公开检索首位命中 15 道；原库和三份重编号库的原问与改写共 120 次首位命中。片段证据 42/42，重编号检查 126/126，32 套合成库 192/192。[名次](docs/verification/fifth/ranking.json) · [改写敏感性](docs/verification/fifth/sensitivity.json) · [片段证据](docs/verification/fifth/support.json) · [换库](docs/verification/fifth/corpora.json) |
+| 全账本与并发 | 原 POS 与 64 套生成账本合计核对 50,352 次汇总、63,805 条日记录；12 线程等场景共 585 次 HTTP 请求符合预期。[账本明细](docs/verification/fifth/sales.json) · [HTTP 统计](docs/verification/fifth/http.json) |
+
+在已装好项目依赖的 Python 3.12 环境中，从根目录执行下列命令可以复跑。官方评测前先按 README 的说明启动 HTTP 服务。历史记录中的各阶段结果保留在下方。
+
+```sh
+python -m compileall -q starter eval docs
+python -m pytest -q starter/tests/test_review5.py
+python -m pytest -q starter/tests eval/tests
+python eval/run_eval.py --base-url http://127.0.0.1:8000 --questions eval/public_questions.jsonl --out starter/var/public-report
+```
+
 ## 第四轮复查
 
 验证对象为服务提交 `68556d9`。从 Git archive 导出到空目录，使用 Python 3.12 执行 compileall 和重建。原始 18,506 条记录中保留 18,168 条，索引为 35 篇文档、186 个片段。复查夹具的业务日期为 2026-06-15，公开数据沿用 2026-09-01，两套数据分开加载。

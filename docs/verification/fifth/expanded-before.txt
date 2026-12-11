@@ -1,0 +1,123 @@
+FFFFFFFFFF.FFFFFFFFFF.FFFFFFFFFF.FFFFFFFFFF.FFFFFFFFFFFFFFFFFFFFF.FFFFF. [ 55%]
+..F..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFF               [100%]
+=========================== short test summary info ===========================
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S51-\u6628\u5929-10-13-10-13]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S51-\u524d\u5929-10-12-10-12]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S51-\u6628\u65e5-10-13-10-13]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S51-\u672c\u5468-10-12-10-18]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S51-\u4e0a\u5468-10-05-10-11]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S51-\u672c\u5468\u4e00-10-12-10-12]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S51-\u8fd9\u661f\u671f\u4e8c-10-13-10-13]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S51-\u4e0a\u5468\u65e5-10-11-10-11]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S51-2026-10-10-01-10-31]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S51-2026/10-10-01-10-31]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S52-\u6628\u5929-10-13-10-13]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S52-\u524d\u5929-10-12-10-12]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S52-\u6628\u65e5-10-13-10-13]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S52-\u672c\u5468-10-12-10-18]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S52-\u4e0a\u5468-10-05-10-11]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S52-\u672c\u5468\u4e00-10-12-10-12]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S52-\u8fd9\u661f\u671f\u4e8c-10-13-10-13]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S52-\u4e0a\u5468\u65e5-10-11-10-11]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S52-2026-10-10-01-10-31]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S52-2026/10-10-01-10-31]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S53-\u6628\u5929-10-13-10-13]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S53-\u524d\u5929-10-12-10-12]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S53-\u6628\u65e5-10-13-10-13]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S53-\u672c\u5468-10-12-10-18]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S53-\u4e0a\u5468-10-05-10-11]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S53-\u672c\u5468\u4e00-10-12-10-12]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S53-\u8fd9\u661f\u671f\u4e8c-10-13-10-13]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S53-\u4e0a\u5468\u65e5-10-11-10-11]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S53-2026-10-10-01-10-31]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S53-2026/10-10-01-10-31]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S54-\u6628\u5929-10-13-10-13]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S54-\u524d\u5929-10-12-10-12]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S54-\u6628\u65e5-10-13-10-13]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S54-\u672c\u5468-10-12-10-18]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S54-\u4e0a\u5468-10-05-10-11]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S54-\u672c\u5468\u4e00-10-12-10-12]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S54-\u8fd9\u661f\u671f\u4e8c-10-13-10-13]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S54-\u4e0a\u5468\u65e5-10-11-10-11]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S54-2026-10-10-01-10-31]
+FAILED starter/tests/test_review5.py::test_period_against_ledger[S54-2026/10-10-01-10-31]
+FAILED starter/tests/test_review5.py::test_weekday_all_offsets[base0] - Asser...
+FAILED starter/tests/test_review5.py::test_weekday_all_offsets[base1] - Asser...
+FAILED starter/tests/test_review5.py::test_weekday_all_offsets[base2] - Asser...
+FAILED starter/tests/test_review5.py::test_weekday_all_offsets[base3] - Asser...
+FAILED starter/tests/test_review5.py::test_invalid_calendar_never_queries_all[2026-00]
+FAILED starter/tests/test_review5.py::test_invalid_calendar_never_queries_all[2026/13]
+FAILED starter/tests/test_review5.py::test_invalid_calendar_never_queries_all[\u672c\u5468\u516b]
+FAILED starter/tests/test_review5.py::test_invalid_calendar_never_queries_all[2026-10\u548c2026-13]
+FAILED starter/tests/test_review5.py::test_price_compares_real_observations[\u6f84\u5ddd\u98df\u5802-S51-expected0]
+FAILED starter/tests/test_review5.py::test_price_compares_real_observations[\u6749\u6797\u5496\u5561-S52-expected1]
+FAILED starter/tests/test_review5.py::test_price_compares_real_observations[-None-expected2]
+FAILED starter/tests/test_review5.py::test_historical_prices_keep_all_counts
+FAILED starter/tests/test_review5.py::test_no_observations_in_named_store - a...
+FAILED starter/tests/test_review5.py::test_price_agrees_or_splits_latest_day
+FAILED starter/tests/test_review5.py::test_target_scope_requires_proof[\u6f84\u5ddd\u98df\u580210\u6708\u76ee\u6807\u8fbe\u6807\u4e86\u5417]
+FAILED starter/tests/test_review5.py::test_target_scope_requires_proof[10\u6708\u76ee\u6807\u8fbe\u6807\u4e86\u5417]
+FAILED starter/tests/test_review5.py::test_target_scope_requires_proof[\u6f84\u5ddd\u98df\u5802\u548c\u6749\u6797\u5496\u556110\u6708\u76ee\u6807\u8fbe\u6807\u4e86\u5417]
+FAILED starter/tests/test_review5.py::test_each_product_uses_its_own_target
+FAILED starter/tests/test_review5.py::test_store_targets_with_different_units
+FAILED starter/tests/test_review5.py::test_missing_product_target_does_not_borrow_sibling
+FAILED starter/tests/test_review5.py::test_anomaly_cites_only_affected_store
+FAILED starter/tests/test_review5.py::test_change_without_baseline_asks_for_one[10\u6708\u8425\u4e1a\u989d\u8c03\u6574\u4e86\u591a\u5c11]
+FAILED starter/tests/test_review5.py::test_change_without_baseline_asks_for_one[10\u6708\u51c0\u8425\u4e1a\u989d\u8c03\u6574\u4e86\u591a\u5c11]
+FAILED starter/tests/test_review5.py::test_change_uses_stated_baseline[10\u6708\u8425\u4e1a\u989d\u76f8\u8f839\u6708\u8c03\u6574\u4e86\u591a\u5c11-09]
+FAILED starter/tests/test_review5.py::test_change_uses_stated_baseline[9\u6708\u8425\u4e1a\u989d\u76f8\u8f8310\u6708\u8c03\u6574\u4e86\u591a\u5c11-10]
+FAILED starter/tests/test_review5.py::test_change_uses_stated_baseline[10\u6708\u51c0\u8425\u4e1a\u989d\u6bd49\u6708\u8c03\u6574\u4e86\u591a\u5c11-09]
+FAILED starter/tests/test_review5.py::test_original_corpus_hybrid[\u725b\u8089poke\u73b0\u5728\u5356\u591a\u5c11\u94b1-KB-025-terms0]
+FAILED starter/tests/test_review5.py::test_original_corpus_hybrid[S03 6\u67089\u65e5\u4e3a\u4ec0\u4e48\u6ca1\u6709\u8425\u4e1a\u989d-KB-020-terms3]
+FAILED starter/tests/test_review5.py::test_store_cannot_claim_chain_launch_target
+FAILED starter/tests/test_review5.py::test_period_followup[\u6628\u5929] - As...
+FAILED starter/tests/test_review5.py::test_period_followup[\u524d\u5929] - As...
+FAILED starter/tests/test_review5.py::test_period_followup[\u672c\u5468\u4e00]
+FAILED starter/tests/test_review5.py::test_period_followup[\u4e0a\u5468\u65e5]
+FAILED starter/tests/test_review5.py::test_period_followup[2026-10] - Asserti...
+FAILED starter/tests/test_review5.py::test_target_conflicts_and_future_price
+FAILED starter/tests/test_review5.py::test_settlement_in_cents_and_no_cross_product_notice
+FAILED starter/tests/test_review5.py::test_multi_entity_and_two_dates - Asser...
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P51-None]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P51-S51]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P51-S52]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P51-S53]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P51-S54]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P52-None]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P52-S51]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P52-S52]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P52-S53]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P52-S54]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P53-None]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P53-S51]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P53-S52]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P53-S53]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P53-S54]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P54-None]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P54-S51]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P54-S52]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P54-S53]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P54-S54]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P55-None]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P55-S51]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P55-S52]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P55-S53]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P55-S54]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P56-None]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P56-S51]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P56-S52]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P56-S53]
+FAILED starter/tests/test_review5.py::test_every_pricescope_against_raw_sales[P56-S54]
+FAILED starter/tests/test_review5.py::test_one_notice_two_causes - assert False
+FAILED starter/tests/test_review5.py::test_zero_claim_checked_before_citing
+FAILED starter/tests/test_review5.py::test_month_specific_target_is_not_carried_forward
+FAILED starter/tests/test_review5.py::test_one_day_offer_expires - AssertionE...
+FAILED starter/tests/test_review5.py::test_combined_days[\u6628\u5929\u548c\u4eca\u5929]
+FAILED starter/tests/test_review5.py::test_combined_days[\u4e0a\u5468\u65e5\u548c\u4eca\u5929]
+FAILED starter/tests/test_review5.py::test_combined_days[\u524d\u5929\u81f3\u6628\u5929]
+FAILED starter/tests/test_review5.py::test_malformed_or_nonexistent_week[10\u6708\u7b2c\u516d\u5468]
+FAILED starter/tests/test_review5.py::test_malformed_or_nonexistent_week[10\u6708\u7b2c0\u5468]
+FAILED starter/tests/test_review5.py::test_each_store_target_not_chain_total
+FAILED starter/tests/test_review5.py::test_quantity_adjustment_is_not_a_price
+FAILED starter/tests/test_review5.py::test_target_uses_no_transactions_after_business_date
+119 failed, 11 passed, 1 warning in 2.47s
