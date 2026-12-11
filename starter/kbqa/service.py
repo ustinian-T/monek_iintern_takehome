@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import time
+from datetime import date
 from typing import Any, Optional
 
 from .answerer import Answerer
@@ -24,6 +25,17 @@ from .trace import Trace, TraceStore
 
 _ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _INT_PARAMS = {"top_k", "limit"}
+
+
+def _valid_date(value):
+    # 证据回放、live 调用与 chat 一样，禁止把不存在的日期交给字符串比较。
+    if not isinstance(value, str) or not _ISO_DATE.fullmatch(value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
 
 
 class Service:
@@ -112,10 +124,17 @@ class Service:
                     return {"error": "ascending 应为布尔值"}
                 cleaned[key] = value
                 continue
+            if key in ("store_ids", "product_ids"):
+                if not isinstance(value, (list, tuple)) or not value or not all(
+                    isinstance(item, str) and item.strip() for item in value
+                ):
+                    return {"error": "筛选条件应为非空编号列表"}
+                cleaned[key] = list(value)
+                continue
             if key == "windows":
                 if not isinstance(value, (list, tuple)) or not 1 <= len(value) <= 128 or not all(
                     isinstance(w, (list, tuple)) and len(w) == 2
-                    and all(isinstance(d, str) and _ISO_DATE.fullmatch(d) for d in w)
+                    and all(_valid_date(d) for d in w)
                     and w[0] <= w[1] for w in value
                 ):
                     return {"error": "windows 应为日期闭区间列表"}
@@ -133,12 +152,20 @@ class Service:
                 continue
             text = str(value).strip()
             if key.startswith(("start", "end")) or key == "date":
-                if not _ISO_DATE.match(text):
+                if not _valid_date(text):
                     return {"error": "参数 %s 必须是 YYYY-MM-DD，收到 %r" % (key, value)}
             cleaned[key] = text
         for key in schema.get("required", []):
             if key not in cleaned:
                 return {"error": "缺少必填参数 %s" % key}
+        for left, right in (("start", "end"), ("start_a", "end_a"), ("start_b", "end_b")):
+            if left in cleaned and right in cleaned and cleaned[left] > cleaned[right]:
+                return {"error": "起始日期不能晚于结束日期"}
+        if name == "compare_periods":
+            for side in ("a", "b"):
+                if (not self.data_period["start"] or cleaned["start_" + side] > self.data_period["end"]
+                        or cleaned["end_" + side] < self.data_period["start"]):
+                    return {"error": "区间超出数据范围，无法比较", "data_period": self.data_period}
         try:
             if name == "search_kb":
                 return self.retrieve(cleaned["query"], cleaned.get("top_k", 5))
@@ -195,7 +222,7 @@ class Service:
             )
 
     def _run_engine(self, plan, trace: Trace, history: list[dict]) -> Answer:
-        if not self.settings.live or plan.intent == "refusal":
+        if not self.settings.live or plan.intent in ("clarify", "refusal"):
             started = time.perf_counter()
             answer = self.answerer.answer(plan, trace)
             trace.step("answer_mock", {"answer_type": answer.answer_type}, started=started)

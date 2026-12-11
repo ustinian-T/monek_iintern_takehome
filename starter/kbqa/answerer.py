@@ -5,13 +5,13 @@ from __future__ import annotations
 import time
 import re
 from dataclasses import replace
-from itertools import product
+from itertools import pairwise, product
 from datetime import date
 from typing import Optional
 
 from . import render
 from .docfacts import DocFacts, carries
-from .entities import FACT_TOPICS, normalise, Catalog, expected_value_kind, focus_kinds
+from .entities import PAYMENT_WORDS, FACT_TOPICS, normalise, Catalog, expected_value_kind, focus_kinds
 from .hybrid import HybridAnswers
 from .planner import Plan
 from .retriever import Retriever, SearchResult
@@ -51,7 +51,7 @@ class Answerer(HybridAnswers):
     def _call(self, evidence: list[dict], name: str, **params) -> dict:
         result = getattr(self.tools, name)(**params)
         trimmed = result
-        if name == "daily_metrics" and len(result.get("days", [])) > 31:
+        if name == "daily_metrics" and "metric" not in params and len(result.get("days", [])) > 31:
             trimmed = {"days": result["days"][:31], "days_total": len(result["days"])}
         evidence.append({"tool": name, "params": params, "result": trimmed})
         return result
@@ -306,94 +306,66 @@ class Answerer(HybridAnswers):
         stores = plan.slots.get("stores") or [plan.store_id]
         products = plan.slots.get("products") or [plan.product_id]
         windows = plan.slots.get("windows") or [plan.window]
-        count = len(stores) * len(products) * len(windows)
-        if plan.kind == "summary" and len(windows) > 1 and len(products) == len(stores) == 1 and any(
-            word in plan.standalone for word in ("合计", "一共", "总计")
+        evidence, lines = [], []
+        ascending = any(w in plan.standalone for w in ("最低", "最少", "谁低", "哪个低"))
+        if plan.kind in ("payment", "daily") and not plan.store_id and "store" not in plan.slots["cleared_filters"]:
+            if re.search(r"(?:所有门店|全部门店|各(?:门|家)?店|每家店)", plan.standalone):
+                stores = self.catalog.store_ids()
+
+        if plan.kind == "summary" and len(stores) * len(products) * len(windows) > 1 and any(
+            word in plan.standalone for word in ("合计", "一共", "总计", "总净营业额", "总营业额", "总销量", "总订单数")
         ):
-            evidence = []
+            # 合计的每个时间段都须可查，不能把完全缺失的月份计成零。
+            missing = [render.window_label(*w) for w in windows if not self._covered(w)]
+            if missing:
+                return Answer(answer="、".join(missing) + "超出数据范围，无法给出完整合计。", answer_type="refusal")
+            filters = {}
+            for name, ids in (("store", stores), ("product", products)):
+                if len(ids) > 1:
+                    filters[name + "_ids"] = ids
+                else:
+                    filters[name + "_id"] = ids[0]
             result = self._call(evidence, "query_metrics", start=min(w[0] for w in windows),
-                                end=max(w[1] for w in windows), windows=windows,
-                                store_id=plan.store_id, product_id=plan.product_id)
-            scope = "、".join(self._scope(plan, w) for w in windows) + "合计"
-            return Answer(answer=render.describe_metrics(result, scope, plan.metric), answer_type="data", data_evidence=evidence)
-        if plan.kind == "summary" and count > 1:
-            # 避免无界组合撑爆回答和证据，明确要求缩小范围。
-            if count > 4:
-                return Answer(answer="查询组合较多，请分次询问门店、商品或时间段。", answer_type="clarify")
-            evidence, lines = [], []
-            for store, item, window in product(stores, products, windows):
-                scope = self._scope(replace(plan, store_id=store, product_id=item), window)
-                if window[1] < self.data_period["start"] or window[0] > self.data_period["end"]:
-                    lines.append(scope + "超出数据范围。")
-                    continue
-                row = self._call(evidence, "query_metrics", start=window[0], end=window[1],
-                                 store_id=store, product_id=item)
-                lines.append(render.describe_metrics(row, scope, plan.metric))
-            return Answer(answer="\n".join(lines), answer_type="data", data_evidence=evidence)
-        evidence: list[dict] = []
-        start, end = plan.window
-        scope = self._scope(plan)
-        if plan.kind == "compare":
-            first, second = plan.window, plan.compare_window
-            result = self._call(
-                evidence,
-                "compare_periods",
-                start_a=first[0],
-                end_a=first[1],
-                start_b=second[0],
-                end_b=second[1],
-                store_id=plan.store_id,
-                product_id=plan.product_id,
-            )
-            text = render.describe_compare(
-                result, plan.metric, self._scope(plan, first), self._scope(plan, second)
-            )
-        elif plan.kind == "payment":
-            result = self._call(evidence, "payment_mix", start=start, end=end, store_id=plan.store_id)
-            focus = next(
-                (name for name in result.get("payments", {}) if name in plan.standalone), ""
-            )
-            text = render.describe_payment(result, scope, focus)
-        elif plan.kind == "top_products":
-            result = self._call(
-                evidence, "top_products", start=start, end=end, store_id=plan.store_id, limit=10
-            )
-            text = render.describe_top(result, scope)
-        elif plan.kind == "by_store":
-            lines = []
-            ascending = any(w in plan.standalone for w in ("最低", "最少"))
-            for item, window in product(products, windows):
-                label = self._scope(replace(plan, product_id=item), window)
-                if window[1] < self.data_period["start"] or window[0] > self.data_period["end"]:
-                    lines.append(label + "超出数据范围。")
-                    continue
-                result = self._call(evidence, "by_store", start=window[0], end=window[1],
-                                    product_id=item, metric=plan.metric, ascending=ascending)
-                lines.append(render.describe_by_store(result, label, plan.metric, ascending))
-            text = "\n".join(lines)
-        elif plan.kind == "category":
-            result = self._call(evidence, "by_store_category", start=start, end=end)
-            text = render.describe_category(result, scope)
-        elif plan.kind == "daily":
-            result = self._call(
-                evidence,
-                "daily_metrics",
-                start=start,
-                end=end,
-                store_id=plan.store_id,
-                product_id=plan.product_id,
-            )
-            text = render.describe_daily(result, scope)
+                                end=max(w[1] for w in windows), windows=windows, **filters)
+            names = [self.catalog.store_name(i) for i in stores if i] or ["全部门店"]
+            names.extend(self.catalog.product_name(i) for i in products if i)
+            scope = "、".join(render.window_label(*w) for w in windows) + "（" + "、".join(names) + "）合计"
+            lines.append(render.describe_metrics(result, scope, plan.metric))
         else:
-            result = self._call(
-                evidence,
-                "query_metrics",
-                start=start,
-                end=end,
-                store_id=plan.store_id,
-                product_id=plan.product_id,
-            )
-            text = render.describe_metrics(result, scope, plan.metric)
+            if len(stores) * len(products) * len(windows) > 32:
+                return Answer(answer="查询组合较多，请缩小门店、商品或日期范围后分次查询。", answer_type="clarify")
+            # 逐个保留门店、商品与时段。跨期比较只在同一主体内部进行。
+            for store, item in product(stores, products):
+                scoped = replace(plan, store_id=store, product_id=item)
+                if plan.kind == "compare":
+                    lines.extend(self._compare_windows(scoped, windows, evidence))
+                    continue
+                for window in windows:
+                    scope = self._scope(scoped, window)
+                    if not self._covered(window):
+                        lines.append(scope + "超出数据范围。")
+                        continue
+                    scoped.window = window
+                    lines.append(self._data_window(scoped, scope, evidence, ascending))
+
+            # 同一期列数之后明确赢家，保留所有并列主体和空客单价的含义。
+            if plan.kind == "summary" and len(windows) == 1 and len(evidence) > 1 and re.search(
+                r"谁[高低多少]|哪个[高低多少]|哪家|最高|最低|最多|最少|对比|相比|比较", plan.standalone
+            ):
+                candidates = []
+                for event in evidence:
+                    value = event["result"][plan.metric]
+                    params = event["params"]
+                    if value is not None:
+                        subject = replace(plan, store_id=params["store_id"], product_id=params["product_id"])
+                        candidates.append((value, self._scope(subject)))
+                if candidates:
+                    best = (min if ascending else max)(v for v, _ in candidates)
+                    winners = [label for v, label in candidates if v == best]
+                    lines.append("各对象持平。" if len(winners) == len(evidence) else
+                                 "、".join(winners) + ("更低。" if ascending else "更高。"))
+        text = "\n".join(lines)
+        start, end = plan.window
         if plan.slots.get("asks_why"):
             cause, citations = self._cause_block(plan, start, end, trace)
             if citations:
@@ -405,6 +377,65 @@ class Answerer(HybridAnswers):
                 )
             text += "知识库里没有找到能解释这段时间的通知或说明，所以只能给出数字本身。"
         return Answer(answer=text, answer_type="data", data_evidence=evidence)
+
+    def _covered(self, window):
+        return window[0] <= self.data_period["end"] and self.data_period["start"] <= window[1]
+
+    def _compare_windows(self, plan, windows, evidence):
+        lines = []
+        # 用相邻窗口呈现完整趋势。缺失的窗口不送进聚合，区间内真实零值仍可比较。
+        for first, second in pairwise(windows):
+            if self._covered(first) and self._covered(second):
+                result = self._call(evidence, "compare_periods", start_a=first[0], end_a=first[1],
+                                    start_b=second[0], end_b=second[1], store_id=plan.store_id,
+                                    product_id=plan.product_id, metric=plan.metric)
+                lines.append(render.describe_compare(result, plan.metric, self._scope(plan, first),
+                                                     self._scope(plan, second)))
+            else:
+                for window in (first, second):
+                    scope = self._scope(plan, window)
+                    if self._covered(window):
+                        row = self._call(evidence, "query_metrics", start=window[0], end=window[1],
+                                         store_id=plan.store_id, product_id=plan.product_id)
+                        lines.append(f"{scope}的{render.METRIC_LABELS[plan.metric]}为 {render.metric_value(plan.metric, row)}。")
+                    else:
+                        lines.append(scope + "超出数据范围，无法比较。")
+        if any(self._covered(w) and (w[0] < self.data_period["start"] or w[1] > self.data_period["end"]) for w in windows):
+            lines.append(f"可用明细覆盖 {self.data_period['start']} 至 {self.data_period['end']}，部分区间仅含已记录日期。")
+        return lines
+
+    def _data_window(self, plan, scope, evidence, ascending):
+        start, end = plan.window
+        params = dict(start=start, end=end, store_id=plan.store_id, product_id=plan.product_id)
+        rank = dict(metric=plan.metric, ascending=ascending)
+        if plan.kind == "payment":
+            result = self._call(evidence, "payment_mix", **params)
+            # 零笔的支付方式不会出现在 GROUP BY 结果里，也要能回答其占比。
+            channels = list(result["payments"]) + list(PAYMENT_WORDS[2:])
+            focus = next((name for name in sorted(channels, key=len, reverse=True) if name in plan.standalone), "")
+            return render.describe_payment(result, scope, focus)
+        if plan.kind == "by_store":
+            result = self._call(evidence, "by_store", start=start, end=end, product_id=plan.product_id, **rank)
+            return render.describe_by_store(result, scope, plan.metric, ascending)
+        if plan.kind == "top_products":
+            result = self._call(evidence, "top_products", **params, **rank, limit=10)
+            rows = result["products"][:3]
+            names = [f"{r['product_name']}（{r['product_id']}）" for r in rows]
+            return render.describe_rank(rows, scope, plan.metric, ascending, names, result["winners"])
+        if plan.kind == "category":
+            result = self._call(evidence, "by_store_category", **params, **rank)
+            rows = result["categories"]
+            names = [r["category"] for r in rows]
+            winners = [r["category"] for r in rows if r[plan.metric] is not None and r[plan.metric] == rows[0][plan.metric]]
+            return render.describe_rank(rows, scope, plan.metric, ascending, names, winners)
+        if plan.kind == "daily":
+            # 数据集之外的日期未知，不把未来几周展开为销量为零的日表。
+            params.update(start=max(start, self.data_period["start"]), end=min(end, self.data_period["end"]))
+            result = self._call(evidence, "daily_metrics", **params, metric=plan.metric)
+            note = "（仅列数据覆盖日期）" if (params["start"], params["end"]) != plan.window else ""
+            return render.describe_daily(result, scope, plan.metric) + note
+        result = self._call(evidence, "query_metrics", **params)
+        return render.describe_metrics(result, scope, plan.metric)
 
     # -- 纯文档 -----------------------------------------------------------------
 

@@ -7,6 +7,11 @@ _STORE = {"type": "string", "description": "门店编号，例如 S01；不传�
 _PRODUCT = {"type": "string", "description": "商品编号，例如 P06；不传表示全部商品"}
 
 
+# mock 证据回放与 live 工具使用相同的指标和筛选参数。
+_METRIC = {"type": "string", "enum": ["net_revenue", "qty", "refund_amount", "orders", "aov"]}
+_RANK = {"metric": _METRIC, "ascending": {"type": "boolean"}}
+
+
 def _fn(name: str, description: str, properties: dict, required: list[str]) -> dict:
     return {
         "type": "function",
@@ -23,20 +28,21 @@ TOOLS = [
         "query_metrics",
         "按 KB-001 口径查一个区间的净营业额、退款金额、有效订单数、客单价、销量。",
         {"start": _DATE, "end": _DATE, "store_id": _STORE, "product_id": _PRODUCT,
+         "store_ids": {"type": "array", "items": _STORE}, "product_ids": {"type": "array", "items": _PRODUCT},
          "windows": {"type": "array", "minItems": 1, "maxItems": 128,
                      "items": {"type": "array", "items": _DATE, "minItems": 2, "maxItems": 2}}},
         ["start", "end"],
     ),
     _fn(
         "daily_metrics",
-        "按天返回区间内每一天的净营业额、订单数、客单价，没有营业额的日期也会出现。",
-        {"start": _DATE, "end": _DATE, "store_id": _STORE, "product_id": _PRODUCT},
+        "默认按天返回净营业额、订单数、客单价。指定指标时连续相同值用 date 至 through 的闭区间表示。",
+        {"start": _DATE, "end": _DATE, "store_id": _STORE, "product_id": _PRODUCT, "metric": _METRIC},
         ["start", "end"],
     ),
     _fn(
         "payment_mix",
         "各支付方式的订单数、金额与占比。",
-        {"start": _DATE, "end": _DATE, "store_id": _STORE},
+        {"start": _DATE, "end": _DATE, "store_id": _STORE, "product_id": _PRODUCT},
         ["start", "end"],
     ),
     _fn(
@@ -46,6 +52,7 @@ TOOLS = [
             "start": _DATE,
             "end": _DATE,
             "store_id": _STORE,
+            "product_id": _PRODUCT, **_RANK,
             "limit": {"type": "integer", "description": "返回条数，默认 10"},
         },
         ["start", "end"],
@@ -61,7 +68,7 @@ TOOLS = [
     _fn(
         "by_store_category",
         "区间内各门店品类（拉面、轻食等）的指标汇总。",
-        {"start": _DATE, "end": _DATE},
+        {"start": _DATE, "end": _DATE, "store_id": _STORE, "product_id": _PRODUCT, **_RANK},
         ["start", "end"],
     ),
     _fn(
@@ -72,6 +79,7 @@ TOOLS = [
             "end_a": _DATE,
             "start_b": _DATE,
             "end_b": _DATE,
+            "metric": _METRIC,
             "store_id": _STORE,
             "product_id": _PRODUCT,
         },

@@ -46,8 +46,10 @@ class FollowUps:
     @staticmethod
     def _clear_filters(text):
         # “所有商品呢”是在撤销筛选，不能从上轮重新继承它。
-        return {kind for kind, name in (("store", "门店"), ("product", "商品"))
-                if re.search(r"(?:全部|所有|不限(?:定)?)" + name, text)}
+        dimensions = {"store": "门店", "product": "(?:商品|产品)"}
+        return {kind for kind, name in dimensions.items() if re.search(
+            rf"(?:(?:全部|所有|不限(?:定)?|不区分|不分|不看){name}|取消{name}(?:筛选|限制))", text
+        )}
 
     def resolve(self, question: str, history: list[dict]) -> tuple[str, dict]:
         """把“那 7 月呢”还原成完整问题，并带回上一轮的槽位。"""
@@ -89,7 +91,7 @@ class FollowUps:
                 cleaned = cleaned.replace(word, "")
         extra = re.sub(r"^(那么|那|接着|然后|换成|改成)", "", question.strip())
         extra = re.sub(r"(呢)?[？?]?$", "", extra).strip()
-        if not (new_spec.windows or new_spec.whole_period) and not E.looks_like_follow_up(question):
+        if not clear and not (new_spec.windows or new_spec.whole_period) and not E.looks_like_follow_up(question):
             # “供应商后来赔了多少”：保留问句本身，只把上一轮的主题词接在后面。
             standalone = extra + " " + _topic_terms(cleaned)
         else:
@@ -119,10 +121,12 @@ class FollowUps:
                 plan.slots["loose_day"] = days[0]
             if days and anchor:
                 month = date.fromisoformat(anchor[0])
-                points = sorted(
-                    date(month.year, month.month, min(day, 28 if month.month == 2 else 31))
-                    for day in days
-                )
+                # 按继承的实际年月校验，闰日和非法月末须能区分。
+                try:
+                    points = sorted(date(month.year, month.month, day) for day in days)
+                except ValueError:
+                    spec.unresolved = True
+                    return
                 spec.windows = [(points[0].isoformat(), points[-1].isoformat())]
                 spec.labels.append("%d月%s日" % (month.month, "、".join(str(d) for d in days)))
                 spec.explicit = True

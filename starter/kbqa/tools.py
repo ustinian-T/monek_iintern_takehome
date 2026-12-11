@@ -111,32 +111,17 @@ class DataTools:
         # 只替换下方固定 SQL 的聚合函数名，所有用户输入仍用绑定参数。
         return self.conn.execute(sql.replace("SUM(", "wide_sum("), params).fetchall()
 
-    def query_metrics(self, start: str, end: str, store_id=None, product_id=None, windows=None) -> dict:
-        """营业额、退款、订单数、客单价、销量。客单价 = 净营业额 ÷ 有效订单数。"""
-        where, params = self._where(start, end, store_id, product_id)
-        # 离散月份合计在一个 SQL 集合中去重，跨月订单只计一次，重叠区间同理。
-        if windows:
-            where += " AND (" + " OR ".join("date BETWEEN ? AND ?" for _ in windows) + ")"
-            params.extend(value for window in windows for value in window)
-        # 保留负金额参与净额，退款对外显示正数。只有正销售贡献订单，数量按方向相抵。
-        row = self._metric_rows(
-            """
-            SELECT COALESCE(SUM(amount_cents), 0),
+    # 汇总、逐日和排名使用同一组聚合，避免有一条路径遗漏退款或订单去重。
+    _METRICS = """COALESCE(SUM(amount_cents), 0),
                    COALESCE(SUM(CASE WHEN is_refund=1 THEN amount_cents END), 0),
                    COUNT(DISTINCT CASE WHEN is_refund=0 THEN order_id END),
-                   COALESCE(SUM(CASE WHEN is_refund=1 THEN -qty ELSE qty END), 0)
-            FROM sales_clean WHERE %s
-            """
-            % where,
-            params,
-        )[0]
+                   COALESCE(SUM(CASE WHEN is_refund=1 THEN -qty ELSE qty END), 0)"""
+
+    @staticmethod
+    def _metrics(row):
         net_cents, refund_cents, orders, qty = int(row[0]), int(row[1]), int(row[2]), int(row[3])
         aov = round2(Decimal(net_cents) / 100 / orders) if orders else None
         return {
-            "start": start,
-            "end": end,
-            "store_id": store_id,
-            "product_id": product_id,
             "net_revenue": yuan(net_cents),
             "refund_amount": yuan(-refund_cents),
             "orders": orders,
@@ -144,48 +129,61 @@ class DataTools:
             "qty": qty,
         }
 
-    def daily_metrics(self, start: str, end: str, store_id=None, product_id=None) -> dict:
-        # 内部工具仍返回原有字典，长区间 HTTP 响应直接消费同一个迭代器。
-        return {"days": list(self.iter_daily(start, end, store_id, product_id))}
+    def query_metrics(self, start: str, end: str, store_id=None, product_id=None, windows=None,
+                      store_ids=None, product_ids=None) -> dict:
+        where, params = self._where(start, end, store_id, product_id)
+        # 多对象合计在明细集合上去重。相加各店订单数或平均各店客单价都会失真。
+        for field, ids in (("store_id", store_ids), ("product_id", product_ids)):
+            if ids is not None:
+                where += f" AND {field} IN (" + ",".join("?" for _ in ids) + ")"
+                params.extend(normalise_id(value) for value in ids)
+        if windows:
+            where += " AND (" + " OR ".join("date BETWEEN ? AND ?" for _ in windows) + ")"
+            params.extend(value for window in windows for value in window)
+        row = self._metric_rows(f"SELECT {self._METRICS} FROM sales_clean WHERE {where}", params)[0]
+        return {"start": start, "end": end, "store_id": store_id, "product_id": product_id,
+                **self._metrics(row)}
 
-    def iter_daily(self, start: str, end: str, store_id=None, product_id=None) -> Iterator[dict]:
-        """在发送响应头前完成数据库查询，随后只对实际有交易的日期保留汇总值。"""
+    def daily_metrics(self, start: str, end: str, store_id=None, product_id=None, metric=None) -> dict:
+        days = self.iter_daily(start, end, store_id, product_id, metric)
+        if metric is None:
+            return {"days": list(days)}
+        # chat 只请求一个指标。连续相同值用闭区间记录，长串零日也能完整回放。
+        ranges = []
+        for day in days:
+            if ranges and ranges[-1][metric] == day[metric]:
+                ranges[-1]["through"] = day["date"]
+            else:
+                ranges.append({"date": day["date"], metric: day[metric]})
+        return {"days": ranges}
+
+    def iter_daily(self, start: str, end: str, store_id=None, product_id=None, metric=None) -> Iterator[dict]:
         where, params = self._where(start, end, store_id, product_id)
         rows = self._metric_rows(
-            """
-            SELECT date,
-                   COALESCE(SUM(amount_cents), 0),
-                   COUNT(DISTINCT CASE WHEN is_refund=0 THEN order_id END)
-            FROM sales_clean WHERE %s GROUP BY date
-            """
-            % where,
-            params,
+            f"SELECT date, {self._METRICS} FROM sales_clean WHERE {where} GROUP BY date", params
         )
-        found = {r[0]: (int(r[1]), int(r[2])) for r in rows}
-        return self._calendar_rows(start, end, found)
+        found = {r[0]: self._metrics(r[1:]) for r in rows}
+        return self._calendar_rows(start, end, found, metric)
 
     @staticmethod
-    def _calendar_rows(start, end, found):
+    def _calendar_rows(start, end, found, metric):
         cursor = date.fromisoformat(start)
         last = date.fromisoformat(end)
+        # 公开日表有固定字段；chat 可另外点选销量或退款。
+        fields = dict.fromkeys(("net_revenue", "orders", "aov", metric))
+        empty = {"net_revenue": 0.0, "refund_amount": 0.0, "qty": 0, "orders": 0, "aov": None}
         while cursor <= last:
             key = cursor.isoformat()
-            net_cents, orders = found.get(key, (0, 0))
-            yield {
-                "date": key,
-                "net_revenue": yuan(net_cents),
-                "orders": orders,
-                "aov": round2(Decimal(net_cents) / 100 / orders) if orders else None,
-            }
-            # 末日已经输出。继续加一天在 date.max 会溢出。
+            values = found.get(key, empty)
+            yield {"date": key, **{field: values[field] for field in fields if field}}
             if cursor == last:
                 break
             cursor += timedelta(days=1)
 
-    def payment_mix(self, start: str, end: str, store_id=None) -> dict:
+    def payment_mix(self, start: str, end: str, store_id=None, product_id=None) -> dict:
         """各支付方式的订单数、金额与占比。"""
-        where, params = self._where(start, end, store_id)
-        rows = self.conn.execute(
+        where, params = self._where(start, end, store_id, product_id)
+        rows = self._metric_rows(
             """
             SELECT payment,
                    COUNT(DISTINCT CASE WHEN is_refund=0 THEN order_id END),
@@ -195,8 +193,8 @@ class DataTools:
             """
             % where,
             params,
-        ).fetchall()
-        total = self.query_metrics(start, end, store_id)
+        )
+        total = self.query_metrics(start, end, store_id, product_id)
         total_orders = total["orders"]
         total_net = total["net_revenue"]
         payments = {}
@@ -217,32 +215,24 @@ class DataTools:
             "payments": payments,
         }
 
-    def top_products(self, start: str, end: str, store_id=None, limit: int = 10) -> dict:
-        where, params = self._where(start, end, store_id)
-        rows = self.conn.execute(
-            """
-            SELECT s.product_id, p.product_name, p.product_category,
-                   COALESCE(SUM(s.amount_cents), 0),
-                   COUNT(DISTINCT CASE WHEN s.is_refund=0 THEN s.order_id END),
-                   COALESCE(SUM(CASE WHEN s.is_refund=0 THEN s.qty ELSE -s.qty END), 0)
-            FROM sales_clean s LEFT JOIN products p ON p.product_id = s.product_id
-            WHERE %s GROUP BY s.product_id ORDER BY 4 DESC
-            """
-            % where,
-            params,
-        ).fetchall()
-        items = [
-            {
-                "product_id": r[0],
-                "product_name": r[1],
-                "product_category": r[2],
-                "net_revenue": yuan(int(r[3])),
-                "orders": int(r[4]),
-                "qty": int(r[5]),
-            }
-            for r in rows
-        ]
-        return {"start": start, "end": end, "store_id": store_id, "products": items[: max(1, limit)]}
+    @staticmethod
+    def _sort_metrics(rows, metric, ascending, identity):
+        # 并列按标识稳定展示，空客单价始终排在有观测值之后。
+        rows.sort(key=lambda r: (r[metric] is None, (1 if ascending else -1) * (r[metric] or 0), r[identity]))
+
+    def top_products(self, start: str, end: str, store_id=None, limit: int = 10,
+                     metric="net_revenue", ascending=False, product_id=None) -> dict:
+        where, params = self._where(start, end, store_id, product_id)
+        rows = self._metric_rows(
+            f"SELECT product_id, {self._METRICS} FROM sales_clean WHERE {where} GROUP BY product_id", params
+        )
+        products = {r["product_id"]: r for r in self.products()}
+        items = [{"product_id": r[0], "product_name": products[r[0]]["product_name"],
+                  "product_category": products[r[0]]["product_category"], **self._metrics(r[1:])} for r in rows]
+        self._sort_metrics(items, metric, ascending, "product_id")
+        winners = [item["product_name"] for item in items if item[metric] is not None and item[metric] == items[0][metric]]
+        return {"start": start, "end": end, "store_id": store_id, "products": items[:max(1, limit)],
+                "winners": winners}
 
     def by_store(self, start: str, end: str, product_id=None, metric="net_revenue", ascending=False) -> dict:
         stores = []
@@ -255,39 +245,20 @@ class DataTools:
             )
             stores.append(metrics)
         # 空客单价不能参与最高/最低判断，并列按门店编号稳定返回。
-        stores.sort(key=lambda r: (r[metric] is None, (1 if ascending else -1) * (r[metric] or 0), r["store_id"]))
+        self._sort_metrics(stores, metric, ascending, "store_id")
         return {"start": start, "end": end, "stores": stores}
 
-    def by_store_category(self, start: str, end: str) -> dict:
-        """按门店品类汇总（每家店的 category 来自 stores 维表）。"""
-        groups: dict[str, dict] = {}
+    def by_store_category(self, start: str, end: str, metric="net_revenue", ascending=False,
+                          store_id=None, product_id=None) -> dict:
+        groups: dict[str, list] = {}
         for store in self.stores():
-            metrics = self.query_metrics(start, end, store["store_id"])
-            bucket = groups.setdefault(
-                store["category"],
-                {
-                    "category": store["category"],
-                    "stores": [],
-                    "net_revenue": 0.0,
-                    "refund_amount": 0.0,
-                    "orders": 0,
-                    "qty": 0,
-                },
-            )
-            bucket["stores"].append(store["store_id"])
-            bucket["net_revenue"] = round(bucket["net_revenue"] + metrics["net_revenue"], 2)
-            bucket["refund_amount"] = round(bucket["refund_amount"] + metrics["refund_amount"], 2)
-            bucket["orders"] += metrics["orders"]
-            bucket["qty"] += metrics["qty"]
+            if store_id is None or store_id == store["store_id"]:
+                groups.setdefault(store["category"], []).append(store["store_id"])
         items = []
-        for bucket in groups.values():
-            bucket["aov"] = (
-                round2(Decimal(str(bucket["net_revenue"])) / bucket["orders"])
-                if bucket["orders"]
-                else None
-            )
-            items.append(bucket)
-        items.sort(key=lambda item: item["net_revenue"], reverse=True)
+        for category, members in groups.items():
+            metrics = self.query_metrics(start, end, store_ids=members, product_id=product_id)
+            items.append({"category": category, "stores": members, **{k: metrics[k] for k in METRIC_FIELDS}})
+        self._sort_metrics(items, metric, ascending, "category")
         return {"start": start, "end": end, "categories": items}
 
     def first_sale_date(self, product_id: str) -> Optional[str]:
@@ -357,12 +328,16 @@ class DataTools:
         end_b: str,
         store_id=None,
         product_id=None,
+        metric=None,
     ) -> dict:
         """比较两个区间的全部指标：B 相对 A 的涨跌。"""
         first = self.query_metrics(start_a, end_a, store_id, product_id)
         second = self.query_metrics(start_b, end_b, store_id, product_id)
         deltas = {}
-        for field in METRIC_FIELDS:
+        if metric is not None:
+            # 对比多个主体时，每份证据只需承载所问指标。
+            first, second = ({metric: row[metric]} for row in (first, second))
+        for field in ((metric,) if metric is not None else METRIC_FIELDS):
             before, after = first.get(field), second.get(field)
             if before is None or after is None:
                 deltas[field] = {"delta": None, "pct": None, "direction": "未知"}

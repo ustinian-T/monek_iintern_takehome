@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from calendar import monthrange
 from datetime import date
 from typing import Optional
 
@@ -38,7 +39,8 @@ def window_label(start: str, end: str) -> str:
     if start == end:
         return start
     first, last = date.fromisoformat(start), date.fromisoformat(end)
-    if first.day == 1 and (last + __import__("datetime").timedelta(days=1)).day == 1 and first.month == last.month:
+    # 跨年窗口的两端可能恰好同月。只有同年同月的完整月份才可缩写。
+    if (first.year, first.month, first.day) == (last.year, last.month, 1) and last.day == monthrange(last.year, last.month)[1]:
         return "%d 年 %d 月" % (first.year, first.month)
     return "%s 至 %s" % (start, end)
 
@@ -84,8 +86,10 @@ def describe_payment(result: dict, scope: str, focus: str = "") -> str:
     if not payments:
         return "%s：区间内没有任何订单。" % scope
     ordered = sorted(payments.items(), key=lambda item: item[1]["orders"], reverse=True)
-    if focus and focus in payments:
-        ordered = [(focus, payments[focus])] + [item for item in ordered if item[0] != focus]
+    if focus:
+        # 有有效订单、指定渠道却未出现，其订单数和占比均为零。
+        empty = {"orders": 0, "share_orders": 0.0, "net_revenue": 0.0}
+        ordered = [(focus, payments.get(focus, empty))] + [item for item in ordered if item[0] != focus]
     pieces = [
         "%s %s 单、占订单数的 %s、金额 %s 元"
         % (name, count(data["orders"]), percent(data["share_orders"]), money(data["net_revenue"]))
@@ -94,16 +98,14 @@ def describe_payment(result: dict, scope: str, focus: str = "") -> str:
     return "%s 共 %s 单，其中%s。" % (scope, count(result.get("total_orders")), "；".join(pieces))
 
 
-def describe_top(result: dict, scope: str, limit: int = 3) -> str:
-    items = result.get("products") or []
+def describe_rank(items, scope, metric, ascending, names, winners):
     if not items:
-        return "%s：区间内没有销售记录。" % scope
-    pieces = [
-        "%s（%s）净营业额 %s 元、销量 %s 件"
-        % (item["product_name"], item["product_id"], money(item["net_revenue"]), count(item["qty"]))
-        for item in items[:limit]
-    ]
-    return "%s 卖得最好的是%s。" % (scope, "；".join(pieces))
+        return f"{scope}：区间内没有销售记录。"
+    label = METRIC_LABELS[metric]
+    direction = "最低" if ascending else "最高"
+    lead = "、".join(winners) + f"的{label}{direction}" if winners else f"{label}缺少可比较数值"
+    rows = [f"{name} {metric_value(metric, item)}" for name, item in zip(names, items)]
+    return f"{scope}：{lead}。{label}依次为 " + "，".join(rows) + "。"
 
 
 def describe_by_store(result: dict, scope: str, metric="net_revenue", ascending=False) -> str:
@@ -118,26 +120,12 @@ def describe_by_store(result: dict, scope: str, metric="net_revenue", ascending=
     return f"{scope} {lead}。各店{label}为 " + "，".join(rows) + "。"
 
 
-def describe_category(result: dict, scope: str) -> str:
-    items = result.get("categories") or []
-    if not items:
-        return "%s：区间内没有销售记录。" % scope
-    top = items[0]
-    pieces = [
-        "%s（%s）%s 元" % (item["category"], "、".join(item["stores"]), money(item["net_revenue"]))
-        for item in items
-    ]
-    return "%s 净营业额最高的门店品类是%s，%s 元；各品类依次为：%s。" % (
-        scope,
-        top["category"],
-        money(top["net_revenue"]),
-        "，".join(pieces),
-    )
-
-
-def describe_daily(result: dict, scope: str, limit: int = 7) -> str:
-    days = result.get("days") or []
-    shown = days[:limit]
-    pieces = ["%s %s 元" % (day["date"], money(day["net_revenue"])) for day in shown]
-    tail = "（共 %d 天，只列前 %d 天）" % (len(days), len(shown)) if len(days) > len(shown) else ""
-    return "%s 每日净营业额：%s。%s" % (scope, "，".join(pieces), tail)
+def describe_daily(result: dict, scope: str, metric="net_revenue") -> str:
+    # 连续相同值压为一个日期段，保留月末退款和中间零销售日。
+    pieces = []
+    for day in result["days"]:
+        period = day["date"]
+        if "through" in day:
+            period += f" 至 {day['through']} 每天"
+        pieces.append(f"{period} {metric_value(metric, day)}")
+    return f"{scope} 每日{METRIC_LABELS[metric]}：" + "，".join(pieces) + "。"

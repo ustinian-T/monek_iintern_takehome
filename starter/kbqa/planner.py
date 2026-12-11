@@ -112,11 +112,11 @@ class Planner:
             return plan
 
         spec = parse_time(standalone, self.today)
+        self.followups.inherit_time(plan, spec, question, inherited)
         if spec.unresolved:
             plan.kind, plan.intent = "need_period", "clarify"
-            plan.refusal = "请明确季度或月份范围，例如第三季度，或最近三个完整月。"
+            plan.refusal = "日期或时间范围无效，请确认年月日或明确季度、月份范围。"
             return plan
-        self.followups.inherit_time(plan, spec, question, inherited)
         plan.as_of = spec.as_of or self.today
         plan.year = spec.year
         # 保存所有明确点名的对象，不能把第二个编号丢掉，也不能忽略未知编号。
@@ -224,14 +224,14 @@ class Planner:
         elif spec.whole_period or not windows:
             windows = [(self.data_period["start"], self.data_period["end"])]
         plan.window = windows[0]
-        plan.slots["windows"] = windows
         explicit_metric = bool(plan.slots.get("metric_explicit"))
         asks_policy = E.has_any(text, E.POLICY_WORDS)
         asks_rank = E.has_any(text, E.RANK_WORDS)
         asks_payment = E.has_any(text, E.PAYMENT_WORDS)
         asks_why = E.has_any(text, E.WHY_WORDS)
         asks_target = E.has_any(text, E.TARGET_WORDS)
-        asks_price = E.has_any(text, E.PRICE_WORDS)
+        # “客单价”的词尾也含“单价”，必须保留订单均价口径。
+        asks_price = E.has_any(text.replace("客单价", ""), E.PRICE_WORDS)
         asks_amount = E.has_any(text, ("多少", "几", "是多少", "有多少")) or asks_rank
 
         asks_business = E.has_any(text, E.BUSINESS_WORDS)
@@ -253,6 +253,8 @@ class Planner:
                 right_windows = parse_time(right, self.today).windows
                 if len(left_windows) == len(right_windows) == 1 and set(left_windows + right_windows) == set(windows):
                     windows = right_windows + left_windows
+        # 工具回放也要使用“甲比乙”的基期顺序。
+        plan.slots["windows"] = windows
         if asks_target:
             plan.kind, plan.intent = "target", "hybrid"
         elif asks_price and plan.product_id:
@@ -260,6 +262,15 @@ class Planner:
         elif (asks_why or abnormal) and has_subject and (explicit_metric or abnormal):
             # “怎么这么低”“一单都没有”也是在问原因，不必出现“为什么”三个字。
             plan.kind, plan.intent = "anomaly", "hybrid"
+        elif may_query and not asks_policy and asks_rank and E.has_any(text, E.CATEGORY_WORDS):
+            # “门店品类”是品类维度，不能被泛称“门店”截获。
+            plan.kind, plan.intent = "category", "data"
+        elif may_query and not asks_policy and asks_rank and E.has_any(text, E.PRODUCT_RANK_WORDS) and not plan.product_id:
+            plan.kind, plan.intent = "top_products", "data"
+        elif may_query and not asks_policy and asks_payment:
+            plan.kind, plan.intent = "payment", "data"
+        elif may_query and not asks_policy and E.has_any(text, E.DAILY_WORDS):
+            plan.kind, plan.intent = "daily", "data"
         elif (may_query and not asks_policy and E.has_any(text, E.STORE_WORDS)
               and not plan.store_id and "store" not in plan.slots["cleared_filters"]):
             # 门店分组与时间窗口相互独立，先保留分组，再逐个窗口执行。
@@ -274,17 +285,10 @@ class Planner:
         elif not may_query:
             plan.kind, plan.intent = "doc", "doc"
 
-        elif len(windows) > 1 and E.has_any(text, E.TREND_WORDS):
-            plan.window, plan.compare_window = windows[0], windows[1]
-            plan.kind, plan.intent = "compare", "data"
-        elif asks_payment:
-            plan.kind, plan.intent = "payment", "data"
-        elif asks_rank and E.has_any(text, E.CATEGORY_WORDS):
-            plan.kind, plan.intent = "category", "data"
         elif E.has_any(text, E.STORE_WORDS) and not plan.store_id and "store" not in plan.slots["cleared_filters"]:
             # “各门店 7 月营业额分别是多少”没有排名词，但要的就是分店明细。
             plan.kind, plan.intent = "by_store", "data"
-        elif asks_rank and not plan.store_id:
+        elif asks_rank and not plan.store_id and not plan.product_id:
             plan.kind, plan.intent = "top_products", "data"
         elif E.has_any(text, E.DAILY_WORDS):
             plan.kind, plan.intent = "daily", "data"
@@ -325,16 +329,19 @@ class Planner:
         """问到数据区间之外的时间，如实说没有数据，不猜。"""
         if not plan.needs_data or not plan.window:
             return
-        start, end = plan.window
         windows = plan.slots.get("windows") or [plan.window]
+        if not self.data_period["start"] or not self.data_period["end"]:
+            plan.intent, plan.kind = "refusal", "out_of_period"
+            plan.refusal = "数据库里没有可用于查询的销售明细。"
+            return
         if all(b < self.data_period["start"] or a > self.data_period["end"] for a,b in windows):
             plan.intent = "refusal"
             plan.kind = "out_of_period"
-            plan.refusal = "数据库里只有 %s 至 %s 的销售明细，%s 至 %s 没有任何数据。" % (
+            periods = "、".join(f"{a} 至 {b}" for a, b in windows)
+            plan.refusal = "数据库里只有 %s 至 %s 的销售明细，%s 没有任何数据。" % (
                 self.data_period["start"],
                 self.data_period["end"],
-                start,
-                end,
+                periods,
             )
 
     def _build_search_query(self, plan: Plan, spec: TimeSpec) -> None:
