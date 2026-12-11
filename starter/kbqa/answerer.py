@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import time
+from dataclasses import replace
+from itertools import product
 from datetime import date
 from typing import Optional
 
@@ -80,14 +82,14 @@ class Answerer(HybridAnswers):
         query_terms = set(content_tokens(plan.search_query))
         best = candidates[0]["score"] if candidates else 0.0
         # 同一制度可能分别写折率和叠加限制。每条结论独立核对原文，
-        # 只为尚未回答的焦点追加同篇引用，避免拼接成原文中不存在的句子。
+        # 只为尚未回答的焦点追加引用，允许另一篇制度补充，避免拼接成原文中不存在的句子。
         pending = set(focus_kinds(plan.standalone)) & {"discount", "stack"}
         if len(pending) < 2:
             pending.clear()
         for candidate in candidates:
             same = any(candidate["doc_id"] == cited["doc_id"] for cited in citations)
             extra = {kind for kind in pending if carries(kind, candidate["sentence"])}
-            if citations and pending and (not same or not extra):
+            if citations and pending and not extra:
                 continue
             if same and not extra:
                 continue
@@ -120,7 +122,7 @@ class Answerer(HybridAnswers):
         if plan.slots.get("historical") and citations:
             superseded = self.retriever.index.docs_meta.get(citations[0]["doc_id"], {})
             successor = superseded.get("superseded_by")
-            if successor:
+            if successor in self.retriever.index.docs_meta:
                 lines.append(
                     "这一版已经废止，现行规定见 %s《%s》，两者口径不同，报表一律按现行版。"
                     % (successor, self.retriever.index.docs_meta.get(successor, {}).get("title", ""))
@@ -172,11 +174,33 @@ class Answerer(HybridAnswers):
         问过敏原、问价格、问停没停售，答案都不在词典里。只有问“这两个名字是不是
         一回事”时，它才是答案。
         """
-        dictionary = self.retriever.index.aliases.source_doc
+        index = self.retriever.index
+        dictionaries = index.aliases.source_docs
+        # 门店名或时间单位重合不足以证明制度适用。若问题中的主题词只在
+        # 其他门店的规定里出现，候选至少也要覆盖其中一个，不能拿无关时长作答。
+        scoped_terms = set()
+        if plan.store_id:
+            query = plan.standalone
+            for start, end, _ in reversed(list(self.catalog.mentions(query, "store"))):
+                query = query[:start] + " " + query[end:]
+            terms = {t for t in content_tokens(query) if len(t) >= 2}
+            for entry in result.filtered:
+                meta = index.docs_meta.get(entry["doc_id"], {})
+                if meta.get("stores_explicit") and plan.store_id not in meta["stores"]:
+                    scoped_terms.update(terms.intersection(tokenize(index.texts[entry["doc_id"]])))
+        def supports(hit):
+            if scoped_terms and scoped_terms.isdisjoint(tokenize(hit.text)):
+                return False
+            if plan.product_id and not plan.slots.get("about_names"):
+                # 金额、时长等焦点可跨语言命中。若证据明确指向其他商品，禁止借用。
+                products, _ = self.catalog.selections(hit.text, "product")
+                if products and plan.product_id not in products:
+                    return False
+            return True
         hits = [
             hit
             for hit in result.ranked
-            if plan.slots.get("about_names") or hit.doc_id != dictionary
+            if (plan.slots.get("about_names") or hit.doc_id not in dictionaries) and supports(hit)
         ]
         return hits[:limit]
 
@@ -248,6 +272,25 @@ class Answerer(HybridAnswers):
                 "可以说得具体一点，例如“7 月 S02 的净营业额是多少”。",
                 answer_type="clarify",
             )
+        # 并列条件分别取数并保留每次工具调用。连续日期范围已由时间解析合为一个窗口。
+        stores = plan.slots.get("stores") or [plan.store_id]
+        products = plan.slots.get("products") or [plan.product_id]
+        windows = plan.slots.get("windows") or [plan.window]
+        count = len(stores) * len(products) * len(windows)
+        if plan.kind == "summary" and count > 1:
+            # 避免无界组合撑爆回答和证据，明确要求缩小范围。
+            if count > 4:
+                return Answer(answer="查询组合较多，请分次询问门店、商品或时间段。", answer_type="clarify")
+            evidence, lines = [], []
+            for store, item, window in product(stores, products, windows):
+                scope = self._scope(replace(plan, store_id=store, product_id=item), window)
+                if window[1] < self.data_period["start"] or window[0] > self.data_period["end"]:
+                    lines.append(scope + "超出数据范围。")
+                    continue
+                row = self._call(evidence, "query_metrics", start=window[0], end=window[1],
+                                 store_id=store, product_id=item)
+                lines.append(render.describe_metrics(row, scope, plan.metric))
+            return Answer(answer="\n".join(lines), answer_type="data", data_evidence=evidence)
         evidence: list[dict] = []
         start, end = plan.window
         scope = self._scope(plan)

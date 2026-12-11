@@ -214,14 +214,17 @@ def test_single_focus_question_is_unaffected(shop):
 def test_store_month_numbers(shop):
     body = chat(shop, "面线大王9月的净营业额")
     answer = body["answer"]
-    for expected in ("1502.00", "7 单", "214.57", "12 件", "8.00"):
+    # 旧预期漏掉两笔 26 元退款、带“元”的销售、全角编号销售。
+    # 净额恰好抵消，退款为 8+52，订单为原 7 单加两笔销售和拆开的匿名单。
+    for expected in ("1502.00", "10 单", "150.20", "12 件", "60.00"):
         assert expected in answer, "%s 不在答案里：%s" % (expected, answer)
 
 
 def test_product_month_numbers(shop):
     body = chat(shop, "招牌米线9月卖了多少份")
     answer = body["answer"]
-    for expected in ("11 件", "1494.00", "6 单"):
+    # 同一批恢复的交易均属 P21。独立核对退款和客单价，防止只看净额漏报。
+    for expected in ("11 件", "1494.00", "9 单", "166.00", "52.00"):
         assert expected in answer, "%s 不在答案里：%s" % (expected, answer)
 
 

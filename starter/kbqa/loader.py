@@ -9,7 +9,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Optional
 
-RETIRED = {"废止", "已废止", "作废", "失效", "已失效", "历史"}
+RETIRED = {"废止", "已废止", "作废", "失效", "已失效"}
+ARCHIVED = {"历史", "归档"}
 SUPPORTED_SUFFIXES = {".md", ".markdown", ".txt", ".html", ".htm"}
 
 #: 文件名开头的编号就是 doc_id，与文件格式无关（契约 §0）。
@@ -93,7 +94,8 @@ class _VisibleText(HTMLParser):
         self.parts: list[str] = []
         # 保留单元格边界，让别名解析和问答复用 Markdown 的表头规则。
         self.row = None
-        self.first_row = True
+        self.header = False
+        self.tables = []
         self._skip_depth = 0
         self.title = ""
         self._in_title = False
@@ -101,10 +103,15 @@ class _VisibleText(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if not self._skip_depth:
             if tag == "table":
-                self.first_row = True
+                # 嵌套表暂存父行，内层内容回填父单元格，不生成伪分隔行。
+                self.tables.append((self.row, self.header))
+                self.row = None
+                self.header = False
             elif tag == "tr":
                 self.row = []
+                self.header = False
             elif tag in ("th", "td") and self.row is not None:
+                self.header |= tag == "th"
                 self.row.append([])
             elif tag in self.BLOCK and self.row:
                 self.row[-1].append(" ")
@@ -118,11 +125,17 @@ class _VisibleText(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "tr" and self.row and not self._skip_depth:
             cells = [" ".join("".join(cell).split()).replace("|", "｜") for cell in self.row]
-            self.parts.extend(["\n", "| " + " | ".join(cells) + " |", "\n"])
-            if self.first_row:
-                self.parts.extend(["|" + "---|" * len(cells), "\n"])
-                self.first_row = False
+            parent = self.tables[-1][0] if self.tables else None
+            if parent:
+                parent[-1].append(" " + " ".join(cells) + " ")
+            else:
+                self.parts.extend(["\n", "| " + " | ".join(cells) + " |", "\n"])
+                # 只有 th 明示列名。纯 td 首行仍须参与答案选择。
+                if self.header:
+                    self.parts.extend(["|" + "---|" * len(cells), "\n"])
             self.row = None
+        if tag == "table" and self.tables and not self._skip_depth:
+            self.row, self.header = self.tables.pop()
         if tag == "title":
             self._in_title = False
         if tag in self.SKIP and self._skip_depth:
@@ -263,13 +276,21 @@ def load_document(path: Path) -> Optional[Document]:
         return None
     doc_id = match.group(1)
 
+    if meta.get("doc_id") and meta["doc_id"] != doc_id:
+        warnings.append(f"{doc_id} 与头部编号 {meta['doc_id']} 不一致，使用文件名")
     declared = meta.get("stores")
     if isinstance(declared, str):
-        declared = [declared.strip()]
+        declared = [declared.strip()] if declared.strip() else []
     # 只认明确指向本篇的被动声明，避免把引用的其他旧通知当成本篇。
     link = re.search(r"本(?:通知|规定|文档|手册|政策|办法|公告|文件|制度)\s*已被\s*(KB-\d+)\s*(?:取代|替代|替换)", text)
     successor = meta.get("superseded_by", link[1] if link and link[1] != doc_id else None)
-    stores = declared or _sorted_unique(_STORE_CODE.findall(text))
+    if successor == doc_id:
+        warnings.append(f"{doc_id} 接替编号指向自身，已忽略")
+        successor = None
+    # 只有省略字段才从正文提取弱线索。显式空列表不适用于任何具体门店。
+    stores = declared if declared is not None else _sorted_unique(_STORE_CODE.findall(text))
+    # 正文明说本篇已被取代时，不能因接替文件缺失而恢复为现行。
+    default_status = "已废止" if link and link[1] == successor else "现行"
     doc_type = str(meta.get("type") or "").strip()
     if not doc_type:
         doc_type = _guess_type(path.name, text)
@@ -280,11 +301,11 @@ def load_document(path: Path) -> Optional[Document]:
         path=path,
         fmt=fmt,
         doc_type=doc_type,
-        status=str(meta.get("status") or "现行").strip(),
+        status=str(meta.get("status") or default_status).strip(),
         effective_from=_as_date(meta.get("effective_from")) or _effective_from_body(text),
         superseded_by=str(successor).strip() if successor else None,
         stores=[s.upper() for s in stores],
-        stores_explicit=bool(declared),
+        stores_explicit=declared is not None,
         updated_at=_as_date(meta.get("updated_at")),
         warnings=warnings,
     )
@@ -339,4 +360,7 @@ def load_knowledge_base(kb_dir: Path) -> tuple[list[Document], list[str]]:
             warnings.append(f"doc_id 重复：{document.doc_id} {old.path.name} 与 {path.name}，保留 {winner.path.name}")
             document = winner
         seen[document.doc_id] = document
+    for doc in seen.values():
+        if doc.superseded_by and doc.superseded_by not in seen:
+            warnings.append(f"{doc.doc_id} 的接替文档 {doc.superseded_by} 缺失，请核对版本")
     return list(seen.values()), warnings

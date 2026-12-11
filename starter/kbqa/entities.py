@@ -111,7 +111,7 @@ PROMPT_PROBE = (
 )
 
 FOLLOW_UP = (
-    re.compile(r"^(那|那么|接着|然后)"),
+    re.compile(r"^(那|那么|接着|然后|换成|改成)"),
     re.compile(r"(呢|如何|怎么样)[？?]?$"),
     re.compile(r"^(它|他们|这家|那家|这个|那个|同期|同比)"),
 )
@@ -148,49 +148,53 @@ class Catalog:
 
     # -- 解析 -------------------------------------------------------------------
 
-    def find_store(self, text: str) -> tuple[Optional[str], Optional[str]]:
-        """返回 (store_id, 未知门店编号)。问到不存在的门店时第二项非空。"""
-        lowered = normalise(text)
-        for code in re.findall(r"\bs\d{1,2}\b", lowered):
-            upper = code.upper()
-            if upper in self.store_ids():
-                return upper, None
-            return None, upper
-        for store in self.stores:
-            if normalise(store["store_name"]) in lowered:
-                return store["store_id"], None
+    def mentions(self, text: str, kind: str):
+        """返回归一文本中的位置和编号，查询拆分与追问替换共用相同边界。"""
+        text = normalise(text)
+        rows = self.stores if kind == "store" else self.products
+        prefix = "s" if kind == "store" else "p"
+        # Unicode 单词边界会漏掉 S11的。保留未知编号，让规划器明确拒答。
+        spans = [(m.start(), m.end(), prefix.upper() + m[1])
+                 for m in re.finditer(r"(?<![a-z0-9])" + prefix + r"\s*([0-9]+)(?![a-z0-9])", text)]
+        names = {normalise(r[kind + "_name"]): r[kind + "_id"] for r in rows}
         if self.aliases:
-            # 实体归一只认整词：宁可认不出，也不能把商品认成门店。
-            for canonical in self.aliases.strict_mentions(text):
-                code = self.aliases.store_code_of.get(canonical)
-                if code and code in self.store_ids():
-                    return code, None
-                for store in self.stores:
-                    if normalise(store["store_name"]) == normalise(canonical):
-                        return store["store_id"], None
-        return None, None
+            for alias, canonical in self.aliases.canonical_of.items():
+                code = names.get(normalise(canonical))
+                if kind == "store":
+                    code = self.aliases.store_code_of.get(canonical, code)
+                if code and (not alias.isascii() or len(alias) >= 3):
+                    names.setdefault(alias, code)
+            for token, canonical in self.aliases.distinctive_tokens().items():
+                if normalise(canonical) in names:
+                    names.setdefault(token, names[normalise(canonical)])
+        for name, code in names.items():
+            if not name or name not in text:
+                continue
+            pattern = re.escape(name)
+            if name.isascii():
+                pattern = r"(?<![a-z0-9])" + pattern + r"(?![a-z0-9])"
+            spans.extend((m.start(), m.end(), code) for m in re.finditer(pattern, text))
+        # 同位置优先完整名称，避免把长商品名内的短名称误拆成第二件商品。
+        end = 0
+        for start, stop, code in sorted(spans, key=lambda x: (x[0], -x[1])):
+            if start >= end:
+                yield start, stop, code
+                end = stop
+
+    def selections(self, text, kind):
+        rows = self.stores if kind == "store" else self.products
+        valid = {r[kind + "_id"] for r in rows}
+        ids = list(dict.fromkeys(code for _, _, code in self.mentions(text, kind)))
+        unknown = next((code for code in ids if code not in valid), None)
+        return ids, unknown
+
+    def find_store(self, text: str) -> tuple[Optional[str], Optional[str]]:
+        ids, unknown = self.selections(text, "store")
+        return (ids[0] if ids and not unknown else None), unknown
 
     def find_product(self, text: str) -> tuple[Optional[str], Optional[str]]:
-        lowered = normalise(text)
-        for code in re.findall(r"\bp\d{1,2}\b", lowered):
-            upper = code.upper()
-            if upper in {product["product_id"] for product in self.products}:
-                return upper, None
-            return None, upper
-        matches = [
-            product
-            for product in self.products
-            if normalise(product["product_name"]) in lowered
-        ]
-        if matches:
-            best = max(matches, key=lambda product: len(product["product_name"]))
-            return best["product_id"], None
-        if self.aliases:
-            for canonical in self.aliases.strict_mentions(text):
-                for product in self.products:
-                    if normalise(product["product_name"]) == normalise(canonical):
-                        return product["product_id"], None
-        return None, None
+        ids, unknown = self.selections(text, "product")
+        return (ids[0] if ids and not unknown else None), unknown
 
 
 def find_metric(text: str) -> Optional[str]:
@@ -277,7 +281,10 @@ def wants_historical(text: str) -> bool:
     # 时间窗口也会出现“过去”，只有明确询问旧规定才解除版本过滤。
     if has_any(text, HISTORICAL_WORDS):
         return True
-    past = r"(?:以前|过去|原来|从前|早先)"
+    past = r"(?:以前|过去|原来|从前|早先|之前)"
+    # “那一版”本身足以表达版本意图，后面可以紧跟任何业务名。
+    if re.search(past + r"那一?版", text):
+        return True
     rules = r"(?:规定|口径|政策|规则|版本|手册|怎么规定)"
     # “以前的行李保管收费”中可以插入业务名称，但不能跨分句借用后半句的政策词。
     terms = r"(?:收费|费用|价格|折扣|标准|费率|限额|营业时间)"

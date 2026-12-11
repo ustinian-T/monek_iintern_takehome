@@ -12,7 +12,7 @@ from typing import Annotated, Any, Optional
 
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from .service import Service
@@ -141,7 +141,13 @@ def metrics_daily(
     if (date.fromisoformat(end) - date.fromisoformat(start)).days < 366:
         return service().metrics_daily(start, end, store_id, product_id)
     rows = service().tools.iter_daily(start, end, store_id, product_id)
-    return StreamingResponse(_daily_json(rows), media_type="application/json")
+    # 开始发送后无法改回 422。按实际编码字节限制，不截断日期，也不拒绝能装下的长区间。
+    payload = bytearray()
+    for part in _daily_json(rows):
+        payload.extend(part.encode("utf-8"))
+        if len(payload) > 2 * 1024 * 1024:
+            return JSONResponse(status_code=422, content={"error": "日表超过 2 MiB，请缩短日期区间或分段查询"})
+    return Response(bytes(payload), media_type="application/json")
 
 
 def _daily_json(rows):

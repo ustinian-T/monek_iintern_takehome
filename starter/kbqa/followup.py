@@ -51,13 +51,18 @@ class FollowUps:
         base = previous.get("standalone") or previous.get("question") or ""
         old_spec = parse_time(base, self.today)
         new_spec = parse_time(question, self.today)
-        cleaned = re.sub(r"\s+", "", base)
+        # 保留编号和月份之间的空格。只移除本轮明确替换的维度，其他筛选继续继承。
+        cleaned = E.normalise(base)
+        for kind in ("store", "product"):
+            if any(self.catalog.mentions(question, kind)):
+                for start, end, _ in reversed(list(self.catalog.mentions(cleaned, kind))):
+                    cleaned = cleaned[:start] + " " + cleaned[end:]
         if new_spec.windows or new_spec.whole_period:
             for label in old_spec.labels:
                 cleaned = cleaned.replace(label, "")
             for word in ("现在", "目前", "当前", "最近"):
                 cleaned = cleaned.replace(word, "")
-        extra = re.sub(r"^(那么|那|接着|然后)", "", question.strip())
+        extra = re.sub(r"^(那么|那|接着|然后|换成|改成)", "", question.strip())
         extra = re.sub(r"(呢)?[？?]?$", "", extra).strip()
         if not (new_spec.windows or new_spec.whole_period) and not E.looks_like_follow_up(question):
             # “供应商后来赔了多少”：保留问句本身，只把上一轮的主题词接在后面。

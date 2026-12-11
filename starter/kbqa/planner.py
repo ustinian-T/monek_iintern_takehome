@@ -115,8 +115,12 @@ class Planner:
         self.followups.inherit_time(plan, spec, question, inherited)
         plan.as_of = spec.as_of or self.today
         plan.year = spec.year
-        store_id, unknown_store = self.catalog.find_store(standalone)
-        product_id, unknown_product = self.catalog.find_product(standalone)
+        # 保存所有明确点名的对象，不能把第二个编号丢掉，也不能忽略未知编号。
+        stores, unknown_store = self.catalog.selections(standalone, "store")
+        products, unknown_product = self.catalog.selections(standalone, "product")
+        store_id = stores[0] if stores else None
+        product_id = products[0] if products else None
+        plan.slots.update(stores=stores, products=products)
         plan.store_id = store_id or (inherited.get("store_id") if not unknown_store else None)
         plan.product_id = product_id or (inherited.get("product_id") if not unknown_product else None)
 
@@ -205,6 +209,7 @@ class Planner:
         elif spec.whole_period or not windows:
             windows = [(self.data_period["start"], self.data_period["end"])]
         plan.window = windows[0]
+        plan.slots["windows"] = windows
         explicit_metric = bool(plan.slots.get("metric_explicit"))
         asks_policy = E.has_any(text, E.POLICY_WORDS)
         asks_rank = E.has_any(text, E.RANK_WORDS)

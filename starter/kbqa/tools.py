@@ -9,7 +9,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any, Iterator, Optional
 
-from .cleaning import open_readonly
+from .cleaning import normalise_id, open_readonly
 
 METRIC_FIELDS = ("net_revenue", "refund_amount", "orders", "aov", "qty")
 
@@ -69,10 +69,11 @@ class DataTools:
         params: list[Any] = [start, end]
         if store_id:
             clause.append("store_id = ?")
-            params.append(store_id.strip().upper())
+            # 筛选参数与入库主键采用相同的全角归一规则。
+            params.append(normalise_id(store_id))
         if product_id:
             clause.append("product_id = ?")
-            params.append(product_id.strip().upper())
+            params.append(normalise_id(product_id))
         return " AND ".join(clause), params
 
     # -- 元信息 -----------------------------------------------------------------
@@ -301,7 +302,8 @@ class DataTools:
         clause = ""
         if store_id:
             clause = " AND store_id = ?"
-            params.append(store_id.strip().upper())
+            # 筛选参数与入库主键采用相同的全角归一规则。
+            params.append(normalise_id(store_id))
         rows = self.conn.execute(
             """
             SELECT date, amount_cents, qty, store_id FROM sales_clean

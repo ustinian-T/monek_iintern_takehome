@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from typing import Optional
 
+from .loader import ARCHIVED
 from .entities import focus_kinds
 from .tokenizer import STOP_CHARS, content_tokens, tokenize
 from .units import MAX_QUOTE, Unit, UnitIndex
@@ -245,7 +246,8 @@ class DocFacts:
         quote = quote.strip()
         if not quote or not self.verbatim(doc_id, quote):
             return None
-        return {"doc_id": doc_id, "quote": quote}
+        # 保持逐字引用原样，版本提示独立返回。
+        return {"doc_id": doc_id, "quote": quote, "status": self.index.docs_meta[doc_id].get("status") or "现行"}
 
     def render_row(self, header: list[str], line: str) -> str:
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
@@ -287,7 +289,7 @@ class DocFacts:
         if meta.get("effective_from"):
             parts.append("%s 起生效" % meta["effective_from"])
         if status and status != "现行":
-            parts.append(status)
+            parts.append("归档文档，仅供历史参考" if status in ARCHIVED else status)
             if meta.get("superseded_by"):
                 parts.append("已由 %s 取代" % meta["superseded_by"])
         return "（%s）" % "，".join(parts) if parts else ""

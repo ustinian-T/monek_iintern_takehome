@@ -90,7 +90,7 @@ def _requested_kinds(query: str) -> set[str]:
     return wanted
 
 
-def rerank(query, chunks, evidence, allowed, scores, alias_doc):
+def rerank(query, chunks, evidence, allowed, scores, alias_docs):
     """只对已命中的片段及其直接引用打分，不能靠无关数值把陌生文档拉进结果。"""
     query = normalise(query)
     wanted = _requested_kinds(query)
@@ -105,7 +105,8 @@ def rerank(query, chunks, evidence, allowed, scores, alias_doc):
         item = evidence[pos]
         longest = max(map(len, terms & item.phrases), default=0)
         # 别名表天然重复长名称。除非用户在问名称，否则避免给词典重复加分。
-        if chunks[pos].doc_id == alias_doc and not naming:
+        # 同一知识库可能分多篇维护词典，所有词典采用相同的证据权重。
+        if chunks[pos].doc_id in alias_docs and not naming:
             longest = 0
         # 同一个歧义词出现多次，不能替代多个独立线索。按不同词项覆盖数温和加权。
         overlap = len(topic & item.terms) if not wanted else 0

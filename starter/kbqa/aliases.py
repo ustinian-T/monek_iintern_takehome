@@ -11,8 +11,8 @@ from .tokenizer import normalise
 
 _SPLIT = re.compile(r"[、,，/;；]|\s{2,}")
 _STORE_CODE = re.compile(r"^S\d{2}$", re.I)
-_TABLE_ROW = re.compile(r"^\s*\|(.+)\|\s*$")
-_TABLE_SEP = re.compile(r"^\s*\|[\s:|-]+\|\s*$")
+_TABLE_ROW = re.compile(r"^\s*\|(.+?)\|?\s*$")
+_TABLE_SEP = re.compile(r"^\s*\|(?=[\s:|-]*-)[\s:|-]+$")
 
 #: 表头里出现这些词，就认为这张表是别名表。
 _CANON_HINTS = ("数据库写法", "标准写法", "canonical")
@@ -28,6 +28,8 @@ class AliasTable:
     store_code_of: dict[str, str] = field(default_factory=dict)
     """数据库写法 -> 门店编号（别名表里给了编号列时才有）。"""
     source_doc: str = ""
+    # 多篇词典都只能提供名称映射，不能把前一篇当作业务证据。
+    source_docs: list[str] = field(default_factory=list)
     _distinctive: Optional[dict[str, str]] = field(default=None, repr=False, compare=False)
 
     def to_json(self) -> dict:
@@ -36,6 +38,7 @@ class AliasTable:
             "aliases_of": self.aliases_of,
             "store_code_of": self.store_code_of,
             "source_doc": self.source_doc,
+            "source_docs": self.source_docs,
         }
 
     @classmethod
@@ -45,6 +48,7 @@ class AliasTable:
             aliases_of=payload.get("aliases_of") or {},
             store_code_of=payload.get("store_code_of") or {},
             source_doc=payload.get("source_doc") or "",
+            source_docs=payload.get("source_docs") or [],
         )
 
     def resolve(self, phrase: str) -> str:
@@ -200,7 +204,10 @@ def build_alias_table(documents: list[Document]) -> AliasTable:
     for document in documents:
         for header, rows in _tables(document.text):
             lowered = [cell.lower() for cell in header]
-            if not any(hint in cell for cell in lowered for hint in _CANON_HINTS):
+            # 列顺序由导出工具决定，以表头识别规范名，不能假定它在首列。
+            canonical_col = next((i for i, cell in enumerate(lowered)
+                                  if any(h in cell for h in _CANON_HINTS)), None)
+            if canonical_col is None:
                 continue
             alias_columns = [
                 position
@@ -210,22 +217,24 @@ def build_alias_table(documents: list[Document]) -> AliasTable:
             if not alias_columns:
                 continue
             table.source_doc = document.doc_id
+            if document.doc_id not in table.source_docs:
+                table.source_docs.append(document.doc_id)
             for row in rows:
-                if not row or not row[0]:
+                if canonical_col >= len(row) or not row[canonical_col]:
                     continue
-                canonical = row[0].strip()
+                canonical = row[canonical_col].strip()
                 names = [canonical]
                 for column in alias_columns:
                     if column < len(row):
                         names.extend(_split_aliases(row[column]))
-                for cell in row[1:]:
+                for cell in row:
                     if _STORE_CODE.match(cell.strip()):
                         table.store_code_of[canonical] = cell.strip().upper()
-                unique: list[str] = []
+                # 保留此前所有写法，否则共享英文词会被误判为某一商品独有。
+                unique = table.aliases_of.setdefault(canonical, [])
                 for name in names:
                     if name and name not in unique:
                         unique.append(name)
-                table.aliases_of[canonical] = unique
                 for name in unique:
                     table.canonical_of.setdefault(normalise(name), canonical)
     return table

@@ -17,7 +17,7 @@ from .loader import SUPPORTED_SUFFIXES, Document, document_paths, load_knowledge
 from .storage import staged_file
 from .tokenizer import TOKENIZER_VERSION, tokenize
 
-INDEX_VERSION = "bm25-5"
+INDEX_VERSION = "bm25-7"
 K1 = 1.5
 B = 0.75
 

@@ -11,7 +11,7 @@ from typing import Optional
 from .entities import wants_historical
 from .evidence import Evidence, rerank
 from .index import BM25Index, load_index
-from .loader import RETIRED
+from .loader import ARCHIVED, RETIRED
 from .sanitize import sanitize
 from .tokenizer import content_tokens, tokenize
 
@@ -52,6 +52,9 @@ class Hit:
         return {
             "doc_id": self.doc_id,
             "chunk_id": self.chunk_id,
+            # 补位与版本状态相互独立，调用方可据此排除无证据的结果。
+            "padded": self.padded,
+            "status": self.meta.get("status") or "现行",
             "score": round(self.score, 4),
             "text": self.text,
         }
@@ -117,12 +120,14 @@ class Retriever:
         """
         meta = self.index.docs_meta.get(doc_id, {})
         if store_id and meta.get("stores_explicit") and store_id not in (meta.get("stores") or []):
+            if not meta.get("stores"):
+                return "文档声明不适用任何门店"
             return "文档声明只适用于 %s，与问题里的 %s 不符" % (",".join(meta.get("stores") or []), store_id)
         if historical:
             return None
         ends = self._effective_to.get(doc_id)
-        # 明确废止但缺接替文件或切换日期时，无法证明旧版有效。历史查询已在上方放行。
-        if not ends and (meta.get("superseded_by") or meta.get("status") in RETIRED):
+        # 缺文件与已有接替文件但日期未知分开处理。明确废止始终不能恢复。
+        if not ends and (doc_id in self._effective_to or meta.get("status") in RETIRED):
             return "文档已废止，缺少可核实的切换日期"
         if ends and as_of.isoformat() >= ends:
             return "该版本自 %s 起已被 %s 取代" % (ends, meta.get("superseded_by"))
@@ -142,6 +147,11 @@ class Retriever:
     ) -> float:
         meta = self.index.docs_meta.get(doc_id, {})
         factor = 1.0
+        # 两种不确定性分别折减，保留唯一可用资料，同时让可靠版本优先。
+        if meta.get("status") in ARCHIVED:
+            factor *= 0.8
+        if meta.get("superseded_by") and meta["superseded_by"] not in self.index.docs_meta:
+            factor *= 0.8
         title_year = meta.get("title_year")
         if year and title_year and int(title_year) != int(year):
             factor *= YEAR_PENALTY
@@ -152,7 +162,7 @@ class Retriever:
             factor *= STORE_HINT_BOOST
         if window and starts and window[0] <= starts <= window[1]:
             factor *= WINDOW_BOOST
-        if doc_id == self.index.aliases.source_doc:
+        if doc_id in self.index.aliases.source_docs:
             factor *= ALIAS_DOC_PENALTY
         if numeric and meta.get("estimates_only"):
             factor *= ESTIMATE_DOC_PENALTY
@@ -276,7 +286,7 @@ class Retriever:
         for position, score in concepts.items():
             scores[position] = scores.get(position, 0.0) + score
         scores = rerank(
-            query, self.index.chunks, self._evidence, allowed, scores, self.index.aliases.source_doc
+            query, self.index.chunks, self._evidence, allowed, scores, self.index.aliases.source_docs
         )
         best_of_doc: dict[str, float] = {}
         for position, score in scores.items():

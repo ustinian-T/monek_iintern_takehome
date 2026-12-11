@@ -26,6 +26,7 @@ _NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)")
 # 只转换全角数字和金额标点，避免把圈号、上标等兼容字符误读为金额。
 _WIDTH = str.maketrans("０１２３４５６７８９＋－．，￥", "0123456789+-.,¥")
 _GROUPED = re.compile(r"[+-]?[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]*)?")
+_ID_WIDTH = {i + 0xFEE0: i for i in range(48, 123) if chr(i).isalnum()}
 _MAX_INT = 2**63 - 1
 
 REMOVAL_REASONS = (
@@ -41,7 +42,8 @@ REMOVAL_REASONS = (
 
 def normalise_id(value: Optional[str]) -> str:
     """KB-001 §2.1：去首尾空白并转大写。`s01`、`S01 `、` p06` 都是可恢复的写法。"""
-    return str(value or "").strip().upper()
+    # 只折叠全角字母数字，维表和销售行使用同一键，不把圈号等符号转成编号。
+    return str(value or "").strip().translate(_ID_WIDTH).upper()
 
 
 def parse_date(value: Optional[str]) -> Optional[date]:
@@ -72,10 +74,21 @@ def parse_amount(value: Optional[str], *, report=None) -> tuple[Optional[int], s
         return None, "empty"
     # 只去掉一个前缀。删除所有符号会把损坏的 1¥2 悄悄改成 12。
     text = text.translate(_WIDTH)
+    original = text
+    # 逐层识别会计记号。尾负号和括号已表达负数，不能再接受第二个符号。
+    text = text.removesuffix("元").rstrip()
+    accounting = text.endswith("-") or (text.startswith("(") and text.endswith(")"))
+    if accounting:
+        text = (text[:-1] if text.endswith("-") else text[1:-1]).strip()
+        if "+" in text or "-" in text:
+            return None, "bad"
+    text = re.sub(r"^([+-])\s+¥", r"\1¥", text)
     if text.startswith("¥"):
         text = text[1:].strip()
     elif text.startswith(("-¥", "+¥")):
         text = text[0] + text[2:].strip()
+    if accounting:
+        text = "-" + text
     if _GROUPED.fullmatch(text):
         text = text.replace(",", "")
     if not _NUMBER.fullmatch(text):
@@ -92,6 +105,8 @@ def parse_amount(value: Optional[str], *, report=None) -> tuple[Optional[int], s
     # 单独统计精度损失，避免把仍被保留的行混入剔除原因。
     if report is not None and exact != rounded:
         report.rounded_amounts += 1
+    if report is not None and (accounting or original.endswith("元") or re.match(r"^[+-]\s+¥", original)):
+        report.note_recovered_amount += 1
     return cents, "ok"
 
 
@@ -117,9 +132,13 @@ class CleaningReport:
     removed: dict[str, int] = field(default_factory=lambda: {k: 0 for k in REMOVAL_REASONS})
     note_unparseable_amount: int = 0
     rounded_amounts: int = 0
+    note_missing_order_id: int = 0
+    note_recovered_amount: int = 0
 
     def as_dict(self) -> dict:
         return {
+            **{k: v for k, v in (("note_missing_order_id", self.note_missing_order_id),
+                                  ("note_recovered_amount", self.note_recovered_amount)) if v},
             **({"rounded_amounts": self.rounded_amounts} if self.rounded_amounts else {}),
             "raw_rows": self.raw_rows,
             "removed": dict(self.removed, note_unparseable_amount=self.note_unparseable_amount),
@@ -186,6 +205,18 @@ def clean_rows(
     report.kept_rows = len(kept)
     report.kept_refund_rows = sum(1 for row in kept if row[-1])
     report.kept_sales_rows = report.kept_rows - report.kept_refund_rows
+    # 七列去重完成后才编号，先保留所有真实编号，避免与稍后出现的真实订单合并。
+    occupied = {row[0] for row in kept}
+    serial = 0
+    for i, row in enumerate(kept):
+        if not row[0]:
+            while True:
+                serial += 1
+                key = f"__missing__-{serial:04d}"
+                if key not in occupied:
+                    break
+            kept[i] = (key, *row[1:])
+            report.note_missing_order_id += 1
     return kept, report
 
 
@@ -220,7 +251,7 @@ def _dimensions(rows, table):
 
 def _fingerprint(source):
     # 版本随清洗口径变化。WAL 可能包含尚未写回主文件的已提交销售。
-    digest = hashlib.sha256(b"clean-v3")
+    digest = hashlib.sha256(b"clean-v4")
     for path in (source, source.with_name(source.name + "-wal")):
         try:
             with path.open("rb") as stream:

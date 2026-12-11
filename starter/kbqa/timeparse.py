@@ -90,7 +90,7 @@ def _clamp_day(year: int, month: int, day: int) -> date:
 
 def _time_text(text: str) -> str:
     # 先隔离门店和商品编号，避免去空格后把编号末位读成月份十位。
-    without_ids = re.sub(r"(?<![A-Za-z0-9])[SP][0-9]+(?![0-9])", " ", text, flags=re.I)
+    without_ids = re.sub(r"(?<![A-Za-z0-9])[SP]\s*[0-9]+(?![0-9])", " ", text, flags=re.I)
     return re.sub(r"\s+", "", without_ids)
 
 
