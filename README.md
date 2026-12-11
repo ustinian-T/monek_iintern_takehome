@@ -4,7 +4,13 @@
 
 [最终验证与明细](VERIFICATION.md) · [调试记录](DEBUG_LOG.md) · [排序与换库逐题复盘](RANKING.md) · [测试设计](docs/TEST_PLAN.md) · [接口契约](docs/API_CONTRACT.md)
 
-## 独立夹具复查后的服务修复
+## 第三轮复查
+
+服务提交 e89c538 修复了按门店展开时指标和月份丢失、季度与完整自然月解析、比较与合计、跨实体知识库引用和追问撤销条件。门店分组会按所问指标列出每家门店，包含零值和并列名次。查“最近三个月”使用基准日前三个完整自然月。多商品或多门店问规定时，回答为每个对象分别列出证据或标注缺失。
+
+在第三轮原始夹具上，10 月销量依次为 S32 的 26 件、S34 的 17 件、S31 与 S33 各 14 件，同月退款最高为 S33 的 18 元。45 项专项回归和两份原始探针的逐问结果见[验证记录](VERIFICATION.md)与[调试记录](DEBUG_LOG.md)。
+
+## 上一轮独立夹具复查
 
 服务提交 893b999。更换门店、商品、知识库和业务日期后，独立复查最初有 43 项失败。补齐双方确认的验收口径后，修复前为 75 项失败，修复后 200 项全部通过。源码变更涉及知识库解析与版本过滤、实体识别、追问、取数、引用以及金额清洗。过程和可复现实验见 [DEBUG_LOG.md](DEBUG_LOG.md)、[验证记录](VERIFICATION.md) 和[一页学习记录](LEARNING.md)。
 
@@ -43,7 +49,7 @@ python eval/run_eval.py --base-url http://localhost:8000 --questions eval/public
 
 ## 第一轮结果
 
-使用 Python 3.12.14 从 Git 导出的干净副本重建，得到 18,168 条有效明细、35 篇文档和 186 个片段。**全仓 700 项测试及 36 个子测试通过**，其中服务 594 项、评测器 106 项。独立环境首次运行曾遇到一次评测器模拟连接中止，单项和全仓复跑均通过。测试客户端还有一条依赖弃用警告，详见[重跑记录](VERIFICATION.md)。
+使用 Python 3.12.14 从 Git 导出的干净副本重建，得到 18,168 条有效明细、35 篇文档和 186 个片段。**全仓 745 项测试及 36 个子测试通过**，其中服务 639 项、评测器 106 项。独立环境首次运行曾遇到一次评测器模拟连接中止，单项和全仓复跑均通过。测试客户端还有一条依赖弃用警告，详见[重跑记录](VERIFICATION.md)。
 
 | 检查 | 接手原版 | 首次修复 | 最终验证 |
 |---|---:|---:|---:|
@@ -74,7 +80,7 @@ python eval/run_eval.py --base-url http://localhost:8000 --questions eval/public
 
 ### 文档与复现
 
-1. [VERIFICATION.md](VERIFICATION.md) 汇总当前结果、验证命令、适用范围和已知限制。[官方评测原始检查明细](docs/verification/independent/official/report.json)仅将两个本机路径改成仓库相对路径。
+1. [VERIFICATION.md](VERIFICATION.md) 汇总当前结果、验证命令、适用范围和已知限制。[官方评测原始检查明细](docs/verification/third/official/report.json)仅将两个本机路径改成仓库相对路径。
 2. [DEBUG_LOG.md](DEBUG_LOG.md) 按时间记录假设、失败证据、原始行号、提交、回归和 AI 使用方式。
 3. [RANKING.md](RANKING.md) 保留各次排序实验、实际回退和纠正过程。早期成绩按当时版本记录。
 4. [测试设计](docs/TEST_PLAN.md)、[最终实验明细](docs/verification/)和[历次检索输出](docs/ranking/)可用于复查。

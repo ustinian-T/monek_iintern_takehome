@@ -1,6 +1,19 @@
 # 第一轮最终验证记录
 
-## 独立夹具反馈后的验收
+## 第三轮复查
+
+代码 e89c538 从 Git 导出到空目录，在独立 Python 3.12 环境运行编译、重建和全仓测试。第三轮测试使用原探针里的独立门店、商品、销售和知识库，日期固定为 2026-12-01。下方早期表格保留当时运行的历史数字。
+
+| 验证 | 结果 |
+|---|---|
+| 第三轮专项 | 45 项通过，覆盖指标顺序、多维度、日历区间、基期和差额、条件清除、逐对象证据、缺失和歧义。可在 starter 执行 python -m pytest tests/test_review3.py -q |
+| 全仓测试 | 639 项服务测试与 106 项评测器测试通过，另有 36 个子测试通过。[pytest 输出](docs/verification/third/pytest.txt) |
+| 原探针回放 | 按原会话顺序分别回放 72 和 78 次提问，保存题面、答复类型、引用文档和答案的前后对照。[probe30](docs/verification/third/probe30.json)、[probe31](docs/verification/third/probe31.json) |
+| 官方 HTTP | 22/22。[逐题结果](docs/verification/third/official/report.md) |
+| 检索和换库 | 42/42、126/126、192/192。[证据](docs/verification/third/support.json)、[换库](docs/verification/third/corpora.json) |
+| 账本与并发 | 独立汇总 50,352 次，日记录 63,805 条。HTTP 585 次请求符合预期。[账本](docs/verification/third/sales.json)、[HTTP](docs/verification/third/http.json) |
+
+## 上一轮独立夹具反馈后的验收
 
 使用独立 Python 3.12 虚拟环境，从提交 893b999 导出空目录，先编译并重建，再运行 pytest 和真实 HTTP 评测。业务日期按各套夹具固定。以下结果均来自这份源码。
 

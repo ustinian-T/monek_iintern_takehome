@@ -1,0 +1,13 @@
+{
+  "workers": 12,
+  "cold_health": 12,
+  "serial_cases": 44,
+  "concurrent_status": {
+    "200": 264,
+    "422": 168,
+    "400": 96
+  },
+  "final_health": 1,
+  "total": 585,
+  "passed": true
+}
