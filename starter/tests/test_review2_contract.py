@@ -492,15 +492,9 @@ def test_instruction_only_document_is_counted_but_never_cited(shop):
     assert "42" not in body["answer"]
 
 
-def test_empty_store_list_is_treated_as_undeclared(shop_root, tmp_path):
-    """`stores: []` 现在等价于“没写 stores”：回落到正文里的门店编号，且不做门店过滤。
-
-    loader 用 `stores = declared or 正文编号` 和 `stores_explicit = bool(declared)`，
-    空列表是假值，于是“显式声明为空”和“根本没声明”完全无法区分。
-    真正“对任何门店都不适用”的是 `stores: ""`——它被当成 `['']` 且 explicit=True，
-    排除原因还会打印成“文档声明只适用于 ，与问题里的 S11 不符”。
-    作者想表达“全部门店”还是“不适用任何门店”，需要口径拍板。
-    """
+@pytest.mark.parametrize("doc_id", ["KB-606", "KB-607"])
+def test_explicit_empty_stores_only_match_unscoped_queries(tmp_path, doc_id):
+    """显式空列表和空字符串都不适用于任何门店，省略字段才表示不限制。"""
     data = tmp_path / "data"
     make_pos_db(data / "pos.db")
     kb = make_kb(
@@ -524,17 +518,18 @@ def test_empty_store_list_is_treated_as_undeclared(shop_root, tmp_path):
     with fresh_client(data, kb, tmp_path / "var") as http:
         http.get("/api/health")
         meta = server._service.index.docs_meta
-        assert meta["KB-606"]["stores_explicit"] is False
-        assert meta["KB-606"]["stores"] == ["S11"]  # 回落到正文里的编号
+        # 正文提及 S11 只提供线索，不能覆盖空声明，也不能限制未声明的对照文档。
+        assert meta[doc_id]["stores_explicit"] is True, meta[doc_id]
+        assert meta[doc_id]["stores"] == [], meta[doc_id]
         assert meta["KB-608"]["stores_explicit"] is False
-        assert meta["KB-607"]["stores_explicit"] is True
-        assert meta["KB-607"]["stores"] == [""]
-        result = server._service.retriever.search(
-            "闭店", top_k=5, as_of=date(2026, 12, 1), store_id="S11"
-        )
-        hit = [item.doc_id for item in result.ranked]
-        assert "KB-606" in hit and "KB-608" in hit
-        assert "KB-607" not in hit
+        search = server._service.retriever.search
+        general = search("闭店", top_k=5)
+        assert doc_id in {h.doc_id for h in general.ranked}, general
+        for store in ("S11", "S12"):
+            result = search("闭店", top_k=5, as_of=date(2026, 12, 1), store_id=store)
+            assert {h.doc_id for h in result.ranked} == {"KB-608"}, result
+            reasons = {r["doc_id"]: r["reason"] for r in result.filtered}
+            assert "文档声明不适用任何门店" in reasons.get(doc_id, ""), reasons
 
 
 def test_successor_without_effective_date_excludes_the_predecessor(shop_root, tmp_path):
@@ -564,14 +559,8 @@ def test_successor_without_effective_date_excludes_the_predecessor(shop_root, tm
         assert [hit["doc_id"] for hit in results] == ["KB-608"]
 
 
-def test_padding_never_uses_an_excluded_document(shop_root, tmp_path):
-    """补位不能从被版本过滤排除的文档里取。
-
-    契约 §4 要求恰好 top_k 条，同时明确“只有索引片段总数不足 top_k 时才允许更少”。
-    索引里只有 2 个片段、top_k=3 时允许少给，而现在的实现为了凑数，
-    把已经判定为“已废止”的 KB-607 补了进来；响应里只有 doc_id/chunk_id/score/text，
-    调用方看不出它是补位的，也看不出它是被排除的。
-    """
+def test_excluded_document_is_only_returned_as_labeled_padding(tmp_path):
+    """总共两段，top_k=3 应返回两段，废止片段只能零分补位。"""
     data = tmp_path / "data"
     make_pos_db(data / "pos.db")
     kb = make_kb(
@@ -590,9 +579,15 @@ def test_padding_never_uses_an_excluded_document(shop_root, tmp_path):
     )
     with fresh_client(data, kb, tmp_path / "var") as http:
         results = http.post("/api/retrieve", json={"query": "配送时效", "top_k": 3}).json()["results"]
-        assert "KB-607" not in [hit["doc_id"] for hit in results], (
-            "被排除的废止文档被拿来补位：%s" % [hit["doc_id"] for hit in results]
-        )
+        assert [h["doc_id"] for h in results] == ["KB-608", "KB-607"], results
+        current, old = results
+        assert current.get("padded") is False and current.get("status") == "现行", current
+        assert current["score"] > 0
+        assert old.get("padded") is True and old.get("status") == "已废止", old
+        assert old["score"] == 0
+        # 补位只满足检索条数，不能变成作答依据。
+        body = http.post("/api/chat", json={"question": "配送时效是多久？"}).json()
+        assert {c["doc_id"] for c in body["citations"]} == {"KB-608"}, body
 
 
 def test_future_effective_document_is_demoted_not_hidden(shop_root, tmp_path):

@@ -58,8 +58,12 @@ def test_dangling_superseded_by_keeps_document_reachable(shop):
     这时把它对“现在”类问题整篇排除，等于让这个主题永远查不到。
     """
     results = retrieve(shop, "包装规范要求什么")
-    assert "KB-204" in doc_ids(results), (
-        "断链文档被排除了，实际返回：%s" % doc_ids(results)
+    # 仅出现在零分补位中仍然不可用。
+    assert any(
+        h["doc_id"] == "KB-204" and h["score"] > 0 and h.get("padded") is False
+        for h in results
+    ), (
+        "断链文档被排除了，实际返回：%s" % results
     )
 
 
@@ -93,7 +97,11 @@ def test_status_history_is_not_a_retirement_status(shop):
     整篇被排除，答案只能来自别的文档。
     """
     results = retrieve(shop, "2025年旧报表的编号规则")
-    assert "KB-206" in doc_ids(results), (
+    # 仅出现在零分补位中仍然不可用。
+    assert any(
+        h["doc_id"] == "KB-206" and h["score"] > 0 and h.get("padded") is False
+        for h in results
+    ), (
         "status=历史 的文档被当成废止排除了，实际返回：%s" % doc_ids(results)
     )
 

@@ -2,7 +2,7 @@
 
 数字断言只落在 2026-09-01 ~ 2026-09-16 这段“稳定区间”上：
 这段区间里没有会计写法金额、全角日期、全角门店编号这些待修的脏数据，
-修与不修都不会影响这里的期望值。脏数据写法单独用一次性的小库来钉。
+空订单号逐行计单会改变订单数和客单价，金额与销量保持不变。脏数据写法单独用一次性的小库来钉。
 """
 
 from __future__ import annotations
@@ -66,15 +66,16 @@ def test_summary_numbers_on_the_stable_range(shop):
     body = summary(shop)
     assert body["net_revenue"] == 1546.02
     assert body["refund_amount"] == 26.0
-    assert body["orders"] == 9
-    assert body["aov"] == 171.78
+    # 两行不同的匿名销售分别计单，同步更新 S11、P21 和跨日断言。
+    assert body["orders"] == 10
+    assert body["aov"] == 154.60
     assert body["qty"] == 19
 
 
 @pytest.mark.parametrize(
     "store_id,net,refund,orders,aov,qty",
     [
-        ("S11", 1424.0, 8.0, 5, 284.8, 9),
+        ("S11", 1424.0, 8.0, 6, 237.33, 9),
         ("S12", 62.0, 18.0, 2, 31.0, 3),
         ("S13", 60.02, 0.0, 3, 20.01, 7),
     ],
@@ -88,7 +89,7 @@ def test_summary_by_store(shop, store_id, net, refund, orders, aov, qty):
 @pytest.mark.parametrize(
     "product_id,net,refund,orders,aov,qty",
     [
-        ("P21", 1416.0, 0.0, 4, 354.0, 8),
+        ("P21", 1416.0, 0.0, 5, 283.2, 8),
         ("P22", 54.0, 18.0, 2, 27.0, 3),
         ("P23", 84.02, 0.0, 4, 21.01, 9),
         ("P24", -8.0, 8.0, 0, None, -1),
@@ -157,8 +158,8 @@ def test_daily_orders_can_sum_to_more_than_the_summary(shop):
     09-06 与 09-07 各算 1 单（同一个 o-5），区间 summary 只算 1 单。
     """
     days = daily(shop, start="2026-09-05", end="2026-09-08")
-    assert sum(day["orders"] for day in days) == 4
-    assert summary(shop, start="2026-09-05", end="2026-09-08")["orders"] == 3
+    assert sum(day["orders"] for day in days) == 5
+    assert summary(shop, start="2026-09-05", end="2026-09-08")["orders"] == 4
     assert round(sum(day["net_revenue"] for day in days), 2) == 154.0
 
 
@@ -172,16 +173,16 @@ def test_daily_covers_every_day_including_empty_ones(shop):
     assert empty == {"date": "2026-09-04", "net_revenue": 0.0, "orders": 0, "aov": None}
 
 
-def test_empty_order_id_counts_as_one_order(shop):
-    """order_id 为空的两行会被算成 1 单——手册没写这种行怎么处理。
-
-    KB-001 只说“有效订单数 = 销售行中不同 order_id 的个数”，空串也是一个不同的值，
-    所以现在计成 1 单（09-05~09-08 这段区间 3 单里有 1 单来自空订单号）。
-    这里先钉住现状：要么按脏数据剔除，要么在手册里明确写清，不能默默算进去。
-    """
-    body = summary(shop, start="2026-09-08", end="2026-09-08")
+def test_missing_order_ids_count_separately_after_dedup(shop):
+    """同日两条不同的匿名销售各算一单，日表与汇总的客单价均为 39。"""
+    period = dict(start="2026-09-08", end="2026-09-08")
+    body = summary(shop, **period)
     assert body["net_revenue"] == 78.0
-    assert body["orders"] == 1
+    assert body["orders"] == 2, body
+    assert body["aov"] == 39.0
+    assert daily(shop, **period) == [
+        {"date": "2026-09-08", "net_revenue": 78.0, "orders": 2, "aov": 39.0}
+    ]
 
 
 def test_year_boundary_and_leap_day_are_covered(shop):
