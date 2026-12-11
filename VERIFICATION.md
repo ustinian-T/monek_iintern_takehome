@@ -1,6 +1,18 @@
 # 第一轮最终验证记录
 
-## 本次复查，代码 818db08
+## 独立夹具反馈后的验收
+
+使用独立 Python 3.12 虚拟环境，从提交 893b999 导出空目录，先编译并重建，再运行 pytest 和真实 HTTP 评测。业务日期按各套夹具固定。以下结果均来自这份源码。
+
+| 项目 | 结果 |
+|---|---|
+| 服务与评测器 | 服务 594 项，包括独立夹具 200 项。加上评测器共 700 项通过，另有 36 个子测试通过。测试客户端有一条弃用警告。[pytest 输出](docs/verification/independent/pytest.txt) |
+| 官方题库 | 22/22。[逐题报告](docs/verification/independent/official/report.md) |
+| 检索及换库 | 人工证据核对 42/42，重编号 126/126，合成库 192/192。[证据明细](docs/verification/independent/support.json)、[换库明细](docs/verification/independent/corpora.json) |
+| 经营数据 | 独立 CSV 对账和 64 套生成账本覆盖 50,352 次汇总、63,805 条日记录。[对账明细](docs/verification/independent/sales.json) |
+| HTTP 并发 | 585 次请求均符合预期状态。[请求统计](docs/verification/independent/http.json) |
+
+## 前次复查，代码 818db08
 
 从 Git 导出到空目录，使用独立 Python 3.12 环境，清空 PYTHONPATH，编译 starter、eval 和 docs，重建后使用真实 HTTP 运行官方评测。保留[本次完整明细](docs/verification/review/)和下方早期结果。报告中的机器绝对路径已替换为相对路径或环境标记。
 
