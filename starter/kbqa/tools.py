@@ -291,16 +291,19 @@ class DataTools:
         ).fetchall()
         prices: dict[str, int] = {}
         by_store: dict[str, dict[str, int]] = {}
-        latest_price = None
+        latest_prices = set()
         latest_date = None
         for day, cents, qty, store in rows:
-            price = yuan(int(round(int(cents) / int(qty))))
+            price = round2(Decimal(cents) / Decimal(qty) / 100)
             key = "%.2f" % price
             prices[key] = prices.get(key, 0) + 1
             bucket = by_store.setdefault(store, {})
             bucket[key] = bucket.get(key, 0) + 1
-            if latest_date is None or day >= latest_date:
-                latest_date, latest_price = day, price
+            # 源库只有交易日期，同一天内不能挑一行当成唯一的“最近价格”。
+            if latest_date != day:
+                latest_date = day
+                latest_prices.clear()
+            latest_prices.add(price)
         table_price = None
         row = self.conn.execute(
             "SELECT unit_price FROM products WHERE product_id = ?", (product_id,)
@@ -315,7 +318,8 @@ class DataTools:
             "observed_unit_prices": prices,
             "by_store": by_store if len(prices) > 1 else {},
             "rows": len(rows),
-            "latest_price": latest_price,
+            "latest_prices": sorted(latest_prices),
+            "latest_price": next(iter(latest_prices)) if len(latest_prices) == 1 else None,
             "latest_date": latest_date,
             "table_unit_price": table_price,
         }

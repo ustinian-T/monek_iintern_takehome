@@ -1,4 +1,4 @@
-"""时间表达式解析，一切“现在/最近/上个月”都相对今天 2026-09-01。"""
+"""时间表达式解析。相对日期使用服务配置的业务基准日。"""
 
 from __future__ import annotations
 
@@ -95,6 +95,15 @@ def parse_time(text: str, today: date) -> TimeSpec:
     """把问句里的时间说法解析成闭区间。找不到时间就返回空的 TimeSpec。"""
     spec = TimeSpec()
     cleaned = _time_text(text)
+    # 独立的 YYYY-MM 是自然月。完整日期继续交给下面的严格日历校验。
+    iso_month = re.compile(r"(?<![0-9])(20[0-9]{2})[-/]([0-9]+)(?![0-9]|[-/][0-9])")
+    def chinese_month(match):
+        spec.labels.append(match[0])
+        return f"{match[1]}年{match[2]}月"
+    cleaned = iso_month.sub(chinese_month, cleaned)
+    # 现有中文年份解析支持 20xx。其他世纪不能被误解为基准年。
+    if re.search(r"(?<![0-9])(?!20)[0-9]{4}[-/年][0-9]", cleaned):
+        spec.unresolved = True
     year_match = _YEAR.search(cleaned)
     year = int(year_match.group(1)) if year_match else None
     if "去年" in cleaned:
@@ -125,7 +134,7 @@ def parse_time(text: str, today: date) -> TimeSpec:
             rest = rest.replace(match[0], " ")
 
     # 尚未解析的季度或不确定月数即使与合法月份并列，也不能丢掉。
-    spec.unresolved = bool(re.search(r"(?:(?<![零一二两三四五六七八九十\d])第?[零一二两三四五六七八九十\d]+季度|(?:最近|过去|近|前)(?:几|若干|[零一二两三四五六七八九十\d]+)个月)", rest))
+    spec.unresolved |= bool(re.search(r"(?:(?<![零一二两三四五六七八九十\d])第?[零一二两三四五六七八九十\d]+季度|(?:最近|过去|近|前)(?:几|若干|[零一二两三四五六七八九十\d]+)个月)", rest))
     # 校验原句中的完整数词，避免把“十三月”或“三十二日”的后半截当成合法字段。
     for match in re.finditer(r"(?<![零一二两三四五六七八九十0-9])([零一二两三四五六七八九十0-9]+)(月|日|号)", rest):
         number = cn_number(match[1]) if len(match[1]) <= 3 else None
@@ -273,6 +282,45 @@ def _ranges(cleaned: str, year: int, spec: TimeSpec) -> tuple[str, list[tuple[st
 
 def _relative_windows(cleaned: str, today: date, spec: TimeSpec, has_windows: bool) -> list[tuple[str, str]]:
     windows: list[tuple[str, str]] = []
+    # 自然周统一从周一开始。先匹配整段，防止“上周二”误算成整周。
+    week = r"(?:上上|上|本|这|下下|下)(?:个?(?:星期|礼拜)|周)(?:[一二三四五六日天末八0-9])?"
+    token = rf"(?:大前天|前天|前日|昨天|昨日|今天|今日|明天|后天|{week})"
+
+    def calendar_bounds(label):
+        offsets = {"大前天": -3, "前天": -2, "前日": -2, "昨天": -1, "昨日": -1,
+                   "今天": 0, "今日": 0, "明天": 1, "后天": 2}
+        if label in offsets:
+            day = today + timedelta(days=offsets[label])
+            return day, day
+        match = re.fullmatch(r"(上上|上|本|这|下下|下)(?:个?(?:星期|礼拜)|周)(.*)", label)
+        shift = {"上上":-2, "上":-1, "本":0, "这":0, "下":1, "下下":2}[match[1]]
+        monday = today + timedelta(days=7*shift - today.weekday())
+        if not match[2]:
+            return monday, monday + timedelta(days=6)
+        if match[2] == "末":
+            return monday + timedelta(days=5), monday + timedelta(days=6)
+        if match[2] not in "一二三四五六日天1234567":
+            raise ValueError("无效星期")
+        n = "一二三四五六日".find(match[2].replace("天","日"))
+        day = monday + timedelta(days=n if n >= 0 else int(match[2])-1)
+        return day, day
+
+    matches = list(re.finditer(rf"({token})(?:{_RANGE}({token}))?", cleaned))
+    for match in matches:
+        # 单独的“今天”也用于询问现行规定；与其他窗口并列时则需要保留。
+        if match[0] == "今天" and not has_windows and len(matches) == 1:
+            continue
+        try:
+            start, end = calendar_bounds(match[1])
+            if match[2]:
+                end = calendar_bounds(match[2])[1]
+            if end < start:
+                raise ValueError("日期顺序倒置")
+            windows.append((start.isoformat(), end.isoformat()))
+        except (ValueError, OverflowError):
+            spec.unresolved = True
+        spec.labels.append(match[0])
+        cleaned = cleaned.replace(match[0], " ", 1)
     for word, offset in RELATIVE_FUTURE.items():
         if word in cleaned:
             # 未来的问题落在数据区间之外，交给上层如实拒答。
@@ -329,7 +377,10 @@ def _month_and_day_windows(
         segment = cleaned[position:next_month]
         week = _WEEK.search(segment)
         if week:
-            number = cn_number(week.group(1)) or 1
+            number = cn_number(week.group(1))
+            if not number or (number - 1) * 7 >= monthrange(year, month)[1]:
+                spec.unresolved = True
+                continue
             start = _clamp_day(year, month, (number - 1) * 7 + 1)
             end = _clamp_day(year, month, number * 7)
             windows.append((start.isoformat(), end.isoformat()))

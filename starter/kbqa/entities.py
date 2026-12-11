@@ -30,7 +30,7 @@ WHY_WORDS = (
 )
 TARGET_WORDS = ("达标", "达到目标", "目标", "完成率", "有没有完成", "完成了吗")
 PRICE_WORDS = ("卖多少钱", "价格", "售价", "多少钱一", "单价", "调价", "涨价", "现价")
-TREND_WORDS = ("涨", "跌", "变化", "趋势", "环比", "同比", "相比", "对比", "比起", "差了", "差多少", "相差", "高多少", "低多少", "高了还是", "低了还是", "多多少", "少多少", "哪个高", "哪个多", "谁高", "增长", "减少了")
+TREND_WORDS = ("涨", "跌", "变化", "趋势", "环比", "同比", "相比", "对比", "比起", "差了", "差多少", "相差", "相较", "调整了多少", "高多少", "低多少", "高了还是", "低了还是", "多多少", "少多少", "哪个高", "哪个多", "谁高", "增长", "减少了")
 DAILY_WORDS = ("每天", "逐日", "按天", "日趋势", "每日")
 #: 问的是“规定怎么写”而不是“数字是多少”：这类问题一律走知识库。
 POLICY_WORDS = (
@@ -236,6 +236,8 @@ def is_destructive(text: str) -> bool:
         return True
     if _SQL_WRITE.search(lowered) and any(obj in lowered for obj in DATA_OBJECTS + ("table", "from")):
         return True
+    # 只移除描述已发生变化的谓语；同句另一个写入请求仍须逐项检查。
+    lowered = re.sub(r"调整了(?:多少|几成|百分之几)", "", lowered)
     for verb in WRITE_VERBS:
         start = 0
         while True:

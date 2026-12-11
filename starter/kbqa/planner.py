@@ -245,9 +245,14 @@ class Planner:
             or (asks_business and plan.slots.get("time_scoped"))
         )
         compares = len(windows) > 1 and E.has_any(text, E.TREND_WORDS)
-        if compares and len(windows) == 2 and "比" in plan.question:
+        if re.search(r"调整了(?:多少|几成|百分之几)", text) and len(windows) < 2:
+            plan.intent, plan.kind = "clarify", "need_baseline"
+            plan.refusal = "请指定用于比较的另一段时间，才能计算变化幅度。"
+            return
+        comparator = re.search(r"相较(?:于)?|相比(?:于)?|比", plan.question)
+        if compares and len(windows) == 2 and comparator:
             # “A 比 B”以 B 为基期；普通“9 月和 10 月对比”沿用时间先后顺序。
-            left, _, right = plan.question.partition("比")
+            left, right = plan.question[:comparator.start()], plan.question[comparator.end():]
             if right and not right.startswith("较"):
                 left_windows = parse_time(left, self.today).windows
                 right_windows = parse_time(right, self.today).windows
@@ -319,6 +324,7 @@ class Planner:
         if spec.relative_now and not spec.windows and plan.intent != "data":
             # “现在的售价/现在的规定”问的是哪一版生效，不是今天的销量：区间恢复成全区间。
             plan.window = (self.data_period["start"], self.data_period["end"])
+            plan.slots["windows"] = [plan.window]
         plan.needs_data = plan.kind not in ("doc",)
         plan.needs_docs = plan.intent in ("doc", "hybrid")
         _ = asks_amount

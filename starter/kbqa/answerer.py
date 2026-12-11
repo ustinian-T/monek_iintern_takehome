@@ -209,7 +209,9 @@ class Answerer(HybridAnswers):
         # 门店名或时间单位重合不足以证明制度适用。若问题中的主题词只在
         # 其他门店的规定里出现，候选至少也要覆盖其中一个，不能拿无关时长作答。
         scoped_terms = set()
-        if plan.store_id:
+        # 目标和价格会按原文逐条核对主体与单位；另一门店被过滤的文档
+        # 不应靠几个共有词挡住本店有效的数字条款。
+        if plan.store_id and plan.kind not in ("target", "price", "anomaly"):
             query = plan.standalone
             for start, end, _ in reversed(list(self.catalog.mentions(query, "store"))):
                 query = query[:start] + " " + query[end:]
@@ -238,7 +240,7 @@ class Answerer(HybridAnswers):
         started = time.perf_counter()
         result = self.retriever.search(
             plan.search_query,
-            top_k=12 if plan.slots.get("fact_topic") else 5,
+            top_k=12 if plan.slots.get("fact_topic") or plan.kind in ("target", "price", "anomaly") else 5,
             as_of=plan.as_of,
             store_id=plan.store_id,
             year=plan.year,
@@ -256,7 +258,7 @@ class Answerer(HybridAnswers):
         if plan.intent in ("refusal", "clarify"):
             return Answer(answer=plan.refusal or "无法回答这个问题。", answer_type=plan.intent)
         if plan.kind in ("target", "price", "anomaly"):
-            return getattr(self, "_answer_%s" % plan.kind)(plan, trace)
+            return self._answer_hybrid(plan, trace)
         if plan.intent == "doc":
             answer = self._answer_doc(plan, trace)
             return self._merge_data_side(plan, answer, trace)
