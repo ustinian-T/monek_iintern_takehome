@@ -22,7 +22,9 @@ TOOLS = [
     _fn(
         "query_metrics",
         "按 KB-001 口径查一个区间的净营业额、退款金额、有效订单数、客单价、销量。",
-        {"start": _DATE, "end": _DATE, "store_id": _STORE, "product_id": _PRODUCT},
+        {"start": _DATE, "end": _DATE, "store_id": _STORE, "product_id": _PRODUCT,
+         "windows": {"type": "array", "minItems": 1, "maxItems": 128,
+                     "items": {"type": "array", "items": _DATE, "minItems": 2, "maxItems": 2}}},
         ["start", "end"],
     ),
     _fn(
@@ -50,8 +52,10 @@ TOOLS = [
     ),
     _fn(
         "by_store",
-        "区间内各门店的指标，按净营业额从高到低。",
-        {"start": _DATE, "end": _DATE, "product_id": _PRODUCT},
+        "区间内各门店的指标，按所选指标排序。",
+        {"start": _DATE, "end": _DATE, "product_id": _PRODUCT,
+         "metric": {"type": "string", "enum": ["net_revenue", "qty", "refund_amount", "orders", "aov"]},
+         "ascending": {"type": "boolean"}},
         ["start", "end"],
     ),
     _fn(

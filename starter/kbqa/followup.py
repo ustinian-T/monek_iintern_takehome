@@ -27,7 +27,7 @@ class FollowUps:
         if own_time and own_topic:
             # “最近整体经营情况怎么样”自带时间和主题，不是接着上一轮说的。
             return False
-        if E.looks_like_follow_up(question):
+        if E.looks_like_follow_up(question) or self._clear_filters(question):
             return True
         text = question.strip()
         if len(text) > 26:
@@ -43,6 +43,12 @@ class FollowUps:
         loose = self.catalog.aliases.mentions(text) if self.catalog.aliases else []
         return not (store or product or loose)
 
+    @staticmethod
+    def _clear_filters(text):
+        # “所有商品呢”是在撤销筛选，不能从上轮重新继承它。
+        return {kind for kind, name in (("store", "门店"), ("product", "商品"))
+                if re.search(r"(?:全部|所有|不限(?:定)?)" + name, text)}
+
     def resolve(self, question: str, history: list[dict]) -> tuple[str, dict]:
         """把“那 7 月呢”还原成完整问题，并带回上一轮的槽位。"""
         previous = history[-1] if history else None
@@ -53,10 +59,29 @@ class FollowUps:
         new_spec = parse_time(question, self.today)
         # 保留编号和月份之间的空格。只移除本轮明确替换的维度，其他筛选继续继承。
         cleaned = E.normalise(base)
+        clear = self._clear_filters(question)
+        inherited = dict(previous.get("slots") or {})
+        # 跨轮保留“取消限制”，直到用户重新选中该维度或明确要求门店分组。
+        cleared = set(inherited.get("cleared_filters", []))
+        cleared -= {k for k in ("store", "product") if any(self.catalog.mentions(question, k))}
+        if E.has_any(question, ("哪家", "每家", "各店", "各门店", "分别", "排名")):
+            cleared.discard("store")
+        inherited["cleared_filters"] = sorted(cleared | clear)
+        new_topic = E.fact_topic(question)
+        if new_topic and new_topic != E.fact_topic(cleaned):
+            # 切换问题属性时只继承主体。旧问中的“多久”不能限制新问的金额。
+            cleaned = " ".join(cleaned[a:b] for k in ("store", "product")
+                               for a, b, _ in self.catalog.mentions(cleaned, k))
+        for kind in clear:
+            inherited.pop(kind + "_id", None)
         for kind in ("store", "product"):
-            if any(self.catalog.mentions(question, kind)):
+            if kind in clear or any(self.catalog.mentions(question, kind)):
                 for start, end, _ in reversed(list(self.catalog.mentions(cleaned, kind))):
                     cleaned = cleaned[:start] + " " + cleaned[end:]
+        if E.find_metric(question):
+            for _, words in E.METRIC_WORDS:
+                for word in sorted(words, key=len, reverse=True):
+                    cleaned = cleaned.replace(word, "")
         if new_spec.windows or new_spec.whole_period:
             for label in old_spec.labels:
                 cleaned = cleaned.replace(label, "")
@@ -77,7 +102,7 @@ class FollowUps:
         # “的时候/当时”只是时间标记，时间已经解析出来了，留着只会把检索带偏。
         for filler in ("的时候", "那会儿", "当时", "那时"):
             standalone = standalone.replace(filler, "")
-        return standalone.strip() or question, previous.get("slots") or {}
+        return standalone.strip() or question, inherited
 
     # -- 规划 -------------------------------------------------------------------
 

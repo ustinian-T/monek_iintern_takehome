@@ -21,7 +21,7 @@ METRIC_WORDS: list[tuple[str, tuple[str, ...]]] = [
 PAYMENT_WORDS = ("支付方式", "支付占比", "现金", "微信", "支付宝", "会员储值", "储值支付", "银行卡", "刷卡", "扫码")
 RANK_WORDS = ("最高", "最多", "最好", "第一", "top", "排名", "最畅销", "卖得最好", "最低", "最少")
 CATEGORY_WORDS = ("品类", "类别", "分类", "什么类型的店", "哪类")
-STORE_WORDS = ("门店", "哪家店", "哪个店", "各店", "每家店", "分店")
+STORE_WORDS = ("门店", "哪家店", "哪个店", "各店", "每家店", "分店", "各家店")
 PRODUCT_RANK_WORDS = ("商品", "产品", "单品", "菜品")
 #: “为什么”的各种说法。与问句焦点用同一张表，免得两处不一致。
 WHY_WORDS = (
@@ -30,7 +30,7 @@ WHY_WORDS = (
 )
 TARGET_WORDS = ("达标", "达到目标", "目标", "完成率", "有没有完成", "完成了吗")
 PRICE_WORDS = ("卖多少钱", "价格", "售价", "多少钱一", "单价", "调价", "涨价", "现价")
-TREND_WORDS = ("涨", "跌", "变化", "趋势", "环比", "同比", "相比", "对比", "比起", "差了", "差多少", "相差", "高了还是", "低了还是", "多多少", "少多少")
+TREND_WORDS = ("涨", "跌", "变化", "趋势", "环比", "同比", "相比", "对比", "比起", "差了", "差多少", "相差", "高了还是", "低了还是", "多多少", "少多少", "哪个高", "哪个多", "谁高", "增长", "减少了")
 DAILY_WORDS = ("每天", "逐日", "按天", "日趋势", "每日")
 #: 问的是“规定怎么写”而不是“数字是多少”：这类问题一律走知识库。
 POLICY_WORDS = (
@@ -197,10 +197,27 @@ class Catalog:
         return (ids[0] if ids and not unknown else None), unknown
 
 
+# 问题中的业务属性决定可引用的值形态。营业时间和盘点时间都可能是时钟值。
+FACT_TOPICS = {
+    "inventory": (("盘点", "盘库", "清点库存"), ("盘点", "盘库", "清点库存"), "clock"),
+    "hours": (("营业时间", "几点营业", "几点开门", "几点关门"), ("营业", "开门", "关门", "闭店", "开店"), "clock"),
+    "shelf": (("保质期", "能放多久", "可以放多久", "能保存多久", "能存多久"),
+              ("保质期", "保存期", "有效期", "冷藏保存", "可保存", "shelf life"), "duration"),
+    "compensation": (("赔付", "赔偿"), ("赔付", "赔偿", "补偿", "credit note", "compensation", "赔款"), "money"),
+}
+
+
+def fact_topic(text):
+    return next((key for key, (words, _, _) in FACT_TOPICS.items() if has_any(text, words)), None)
+
+
 def find_metric(text: str) -> Optional[str]:
     for metric, words in METRIC_WORDS:
         if any(word in text for word in words):
             return metric
+    # 没有金额或单数等更具体的单位时，“一共卖了多少”按净销量回答。
+    if "卖了多少" in text:
+        return "qty"
     return None
 
 

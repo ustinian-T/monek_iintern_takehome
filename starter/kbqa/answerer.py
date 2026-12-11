@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+import re
 from dataclasses import replace
 from itertools import product
 from datetime import date
@@ -10,7 +11,7 @@ from typing import Optional
 
 from . import render
 from .docfacts import DocFacts, carries
-from .entities import Catalog, expected_value_kind, focus_kinds
+from .entities import FACT_TOPICS, normalise, Catalog, expected_value_kind, focus_kinds
 from .hybrid import HybridAnswers
 from .planner import Plan
 from .retriever import Retriever, SearchResult
@@ -137,6 +138,34 @@ class Answerer(HybridAnswers):
                 lines.append("两份文档口径不一致时，以生效日期更新的 %s 为准。" % citations[0]["doc_id"])
         return "\n".join(lines), citations, best_score
 
+    def _supports_fact(self, plan, hit, unit):
+        topic = plan.slots.get("fact_topic")
+        if not topic:
+            return True
+        _, markers, value_kind = FACT_TOPICS[topic]
+        text = unit.text.lower()
+        title = hit.meta.get("title", "").lower()
+        context = " ".join([title, *unit.header, text]).lower()
+        if not any(marker in context for marker in markers) or not carries(value_kind, unit.text):
+            return False
+        # 单一主体可以由标题或同篇正文给出（例如英文赔付邮件）；多主体表格必须核对本行。
+        doc = self.retriever.index.texts[hit.doc_id]
+        for kind, target in (("product", plan.product_id), ("store", plan.store_id)):
+            if not target:
+                continue
+            row_ids, _ = self.catalog.selections(unit.text, kind)
+            if row_ids:
+                if target not in row_ids:
+                    return False
+                continue
+            doc_ids, _ = self.catalog.selections(title + " " + doc, kind)
+            if kind == "store" and not doc_ids and plan.product_id:
+                continue  # 全店适用的商品说明可以回答带门店的商品问题。
+            declared = hit.meta.get("stores") if kind == "store" and hit.meta.get("stores_explicit") else []
+            if target not in (declared or []) and doc_ids != [target]:
+                return False
+        return True
+
     def _candidates(self, plan: Plan, result: SearchResult, require_value: bool) -> list[dict]:
         """把各文档的候选句放在一起比较，按检索分数的相对高低加权。"""
         candidates: list[dict] = []
@@ -144,7 +173,8 @@ class Answerer(HybridAnswers):
         for hit in self.answerable_hits(plan, result):
             meta = self.retriever.index.docs_meta.get(hit.doc_id, {})
             ranked = self.facts.rank(
-                plan.search_query, hit.doc_id, limit=3, require_value=require_value
+                plan.search_query, hit.doc_id, limit=3, require_value=require_value,
+                accepts=lambda unit: self._supports_fact(plan, hit, unit)
             )
             # KB-001 §5.2：周报与纪要里的**数字**是估算，问经营数字时才让位；
             # 问决议、原因、日期时，纪要就是权威出处。
@@ -202,13 +232,13 @@ class Answerer(HybridAnswers):
             for hit in result.ranked
             if (plan.slots.get("about_names") or hit.doc_id not in dictionaries) and supports(hit)
         ]
-        return hits[:limit]
+        return hits if plan.slots.get("fact_topic") else hits[:limit]
 
     def _search(self, plan: Plan, window=None, trace=None) -> SearchResult:
         started = time.perf_counter()
         result = self.retriever.search(
             plan.search_query,
-            top_k=5,
+            top_k=12 if plan.slots.get("fact_topic") else 5,
             as_of=plan.as_of,
             store_id=plan.store_id,
             year=plan.year,
@@ -277,6 +307,15 @@ class Answerer(HybridAnswers):
         products = plan.slots.get("products") or [plan.product_id]
         windows = plan.slots.get("windows") or [plan.window]
         count = len(stores) * len(products) * len(windows)
+        if plan.kind == "summary" and len(windows) > 1 and len(products) == len(stores) == 1 and any(
+            word in plan.standalone for word in ("合计", "一共", "总计")
+        ):
+            evidence = []
+            result = self._call(evidence, "query_metrics", start=min(w[0] for w in windows),
+                                end=max(w[1] for w in windows), windows=windows,
+                                store_id=plan.store_id, product_id=plan.product_id)
+            scope = "、".join(self._scope(plan, w) for w in windows) + "合计"
+            return Answer(answer=render.describe_metrics(result, scope, plan.metric), answer_type="data", data_evidence=evidence)
         if plan.kind == "summary" and count > 1:
             # 避免无界组合撑爆回答和证据，明确要求缩小范围。
             if count > 4:
@@ -321,8 +360,17 @@ class Answerer(HybridAnswers):
             )
             text = render.describe_top(result, scope)
         elif plan.kind == "by_store":
-            result = self._call(evidence, "by_store", start=start, end=end, product_id=plan.product_id)
-            text = render.describe_by_store(result, scope)
+            lines = []
+            ascending = any(w in plan.standalone for w in ("最低", "最少"))
+            for item, window in product(products, windows):
+                label = self._scope(replace(plan, product_id=item), window)
+                if window[1] < self.data_period["start"] or window[0] > self.data_period["end"]:
+                    lines.append(label + "超出数据范围。")
+                    continue
+                result = self._call(evidence, "by_store", start=window[0], end=window[1],
+                                    product_id=item, metric=plan.metric, ascending=ascending)
+                lines.append(render.describe_by_store(result, label, plan.metric, ascending))
+            text = "\n".join(lines)
         elif plan.kind == "category":
             result = self._call(evidence, "by_store_category", start=start, end=end)
             text = render.describe_category(result, scope)
@@ -374,6 +422,32 @@ class Answerer(HybridAnswers):
         return None
 
     def _answer_doc(self, plan: Plan, trace=None) -> Answer:
+        stores = plan.slots.get("stores") or [plan.store_id]
+        products = plan.slots.get("products") or [plan.product_id]
+        # “四家店分别”按目录展开，具体店名和别名均来自换库后的维表。
+        if not plan.store_id and re.search(r"(?:所有门店|全部门店|各(?:家|门)?店|每家店|[一二三四五六七八九十\d]+家店分别)", plan.standalone):
+            stores = self.catalog.store_ids()
+        if len(stores) * len(products) <= 1:
+            return self._answer_single_doc(plan, trace)
+        # 每个主体各自检索、核对原文。缺证的主体也在结果中明确标出。
+        base = normalise(plan.standalone)
+        for kind in ("store", "product"):
+            for start, end, _ in reversed(list(self.catalog.mentions(base, kind))):
+                base = base[:start] + " " + base[end:]
+        lines, citations = [], []
+        for store, item in product(stores, products):
+            label = " ".join(filter(None, (self.catalog.store_name(store), self.catalog.product_name(item))))
+            query = label + " " + base
+            scoped = replace(plan, standalone=query, search_query=query, store_id=store, product_id=item,
+                             slots={**plan.slots, "clean_question": query, "underspecified": False})
+            answer = self._answer_single_doc(scoped, trace)
+            lines.append(label + "：" + (answer.answer if answer.citations else "未找到适用条款。"))
+            for citation in answer.citations:
+                if citation not in citations:
+                    citations.append(citation)
+        return Answer(answer="\n".join(lines), answer_type="doc" if citations else "refusal", citations=citations)
+
+    def _answer_single_doc(self, plan: Plan, trace=None) -> Answer:
         result = self._search(plan, trace=trace)
         body, citations, confidence = self._doc_block(plan, result)
         top_score = result.ranked[0].score if result.ranked else 0.0

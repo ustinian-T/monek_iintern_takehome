@@ -11,7 +11,7 @@ from typing import Optional
 _CN_DIGITS = {"零": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6,
               "七": 7, "八": 8, "九": 9, "十": 10}
 
-_NUM = r"\d{1,2}|[一二三四五六七八九十]{1,3}"
+_NUM = r"\d{1,2}|[一二两三四五六七八九十]{1,3}"
 _MONTH = re.compile(r"(%s)\s*月(?:份)?" % _NUM)
 _YEAR = re.compile(r"(20\d{2})\s*年")
 _FULL_DATE = re.compile(r"(20\d{2})[-/年]\s*(\d{1,2})[-/月]\s*(\d{1,2})\s*[日号]?")
@@ -68,6 +68,7 @@ class TimeSpec:
     explicit: bool = False
     whole_period: bool = False
     first_month: bool = False
+    unresolved: bool = False
     future: bool = False
     relative_now: bool = False
     """问的是“今天/现在/目前”。它只决定按哪天判生效，不产生数据区间。"""
@@ -108,8 +109,27 @@ def parse_time(text: str, today: date) -> TimeSpec:
     base_year = year or today.year
 
     windows: list[tuple[str, str]] = []
+    # 季度与离散月份可以并列，先摘出独立区间，再交给原有月份解析。
     rest = cleaned
+    quarter = re.compile(r"(?<![零一二两三四五六七八九十\d])(?:(20\d{2})年)?第?([一二三四1-4])季度")
+    for match in quarter.finditer(cleaned):
+        qyear = int(match[1]) if match[1] else base_year
+        first = 3 * cn_number(match[2]) - 2
+        windows.append((month_window(qyear, first)[0], month_window(qyear, first + 2)[1]))
+        spec.labels.append(match[0])
+        rest = rest.replace(match[0], " ")
+    # 最近 N 个月指基准日前 N 个完整自然月，跨年用年月序号换算。
+    for match in re.finditer(r"(?:最近|过去|近|前)(" + _NUM + r")个月", cleaned):
+        count = cn_number(match[1])
+        if count:
+            y, m = divmod(today.year * 12 + today.month - 1 - count, 12)
+            last = today.replace(day=1) - timedelta(days=1)
+            windows.append((date(y, m + 1, 1).isoformat(), last.isoformat()))
+            spec.labels.append(match[0])
+            rest = rest.replace(match[0], " ")
 
+    # 尚未解析的季度或不确定月数即使与合法月份并列，也不能丢掉。
+    spec.unresolved = bool(re.search(r"(?:第?[零一二两三四五六七八九十\d]+季度|(?:最近|过去|近|前)(?:几|若干|[零一二两三四五六七八九十\d]+)个月)", rest))
     for match in _FULL_DATE.finditer(cleaned):
         y, m, d = (int(part) for part in match.groups())
         try:
@@ -122,8 +142,7 @@ def parse_time(text: str, today: date) -> TimeSpec:
 
     rest, ranged = _ranges(rest, base_year, spec)
     windows.extend(ranged)
-    if not windows:
-        windows.extend(_month_and_day_windows(rest, base_year, today, spec))
+    windows.extend(_month_and_day_windows(rest, base_year, today, spec))
 
     windows.extend(_relative_windows(cleaned, today, spec, bool(windows)))
 

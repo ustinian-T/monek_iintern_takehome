@@ -111,9 +111,13 @@ class DataTools:
         # 只替换下方固定 SQL 的聚合函数名，所有用户输入仍用绑定参数。
         return self.conn.execute(sql.replace("SUM(", "wide_sum("), params).fetchall()
 
-    def query_metrics(self, start: str, end: str, store_id=None, product_id=None) -> dict:
+    def query_metrics(self, start: str, end: str, store_id=None, product_id=None, windows=None) -> dict:
         """营业额、退款、订单数、客单价、销量。客单价 = 净营业额 ÷ 有效订单数。"""
         where, params = self._where(start, end, store_id, product_id)
+        # 离散月份合计在一个 SQL 集合中去重，跨月订单只计一次，重叠区间同理。
+        if windows:
+            where += " AND (" + " OR ".join("date BETWEEN ? AND ?" for _ in windows) + ")"
+            params.extend(value for window in windows for value in window)
         # 保留负金额参与净额，退款对外显示正数。只有正销售贡献订单，数量按方向相抵。
         row = self._metric_rows(
             """
@@ -240,7 +244,7 @@ class DataTools:
         ]
         return {"start": start, "end": end, "store_id": store_id, "products": items[: max(1, limit)]}
 
-    def by_store(self, start: str, end: str, product_id=None) -> dict:
+    def by_store(self, start: str, end: str, product_id=None, metric="net_revenue", ascending=False) -> dict:
         stores = []
         for store in self.stores():
             metrics = self.query_metrics(start, end, store["store_id"], product_id)
@@ -250,7 +254,8 @@ class DataTools:
                 district=store["district"],
             )
             stores.append(metrics)
-        stores.sort(key=lambda item: item["net_revenue"], reverse=True)
+        # 空客单价不能参与最高/最低判断，并列按门店编号稳定返回。
+        stores.sort(key=lambda r: (r[metric] is None, (1 if ascending else -1) * (r[metric] or 0), r["store_id"]))
         return {"start": start, "end": end, "stores": stores}
 
     def by_store_category(self, start: str, end: str) -> dict:

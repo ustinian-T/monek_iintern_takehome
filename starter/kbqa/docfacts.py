@@ -110,7 +110,7 @@ class DocFacts:
         return satisfied
 
     def rank(
-        self, query: str, doc_id: str, limit: int = 3, require_value: bool = False
+        self, query: str, doc_id: str, limit: int = 3, require_value: bool = False, accepts=None
     ) -> list[tuple[float, str]]:
         """在一篇文档里挑最能回答问题的句子。
 
@@ -123,6 +123,9 @@ class DocFacts:
         total = sum(weights.values()) or 1.0
         kinds = focus_kinds(query)
         units = self.units(doc_id)
+        # 先筛实体、属性和单位，否则错误表格行会占满前三名。
+        if accepts is not None:
+            units = [unit for unit in units if accepts(unit)]
         if kinds and require_value:
             units = [unit for unit in units if self.focus_of(unit, kinds)]
         scored: list[tuple[float, int, str]] = []

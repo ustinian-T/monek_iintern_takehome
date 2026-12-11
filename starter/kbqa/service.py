@@ -106,6 +106,23 @@ class Service:
         for key, value in (params or {}).items():
             if key not in schema["properties"]:
                 continue
+            # 回放 chat 证据及 live 调用时保留布尔值、月份集合和排序字段类型。
+            if key == "ascending":
+                if not isinstance(value, bool):
+                    return {"error": "ascending 应为布尔值"}
+                cleaned[key] = value
+                continue
+            if key == "windows":
+                if not isinstance(value, (list, tuple)) or not 1 <= len(value) <= 128 or not all(
+                    isinstance(w, (list, tuple)) and len(w) == 2
+                    and all(isinstance(d, str) and _ISO_DATE.fullmatch(d) for d in w)
+                    and w[0] <= w[1] for w in value
+                ):
+                    return {"error": "windows 应为日期闭区间列表"}
+                cleaned[key] = value
+                continue
+            if "enum" in schema["properties"][key] and value not in schema["properties"][key]["enum"]:
+                return {"error": "不支持的指标"}
             if key in _INT_PARAMS:
                 try:
                     cleaned[key] = int(value)

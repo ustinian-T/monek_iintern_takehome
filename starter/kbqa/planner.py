@@ -112,6 +112,10 @@ class Planner:
             return plan
 
         spec = parse_time(standalone, self.today)
+        if spec.unresolved:
+            plan.kind, plan.intent = "need_period", "clarify"
+            plan.refusal = "请明确季度或月份范围，例如第三季度，或最近三个完整月。"
+            return plan
         self.followups.inherit_time(plan, spec, question, inherited)
         plan.as_of = spec.as_of or self.today
         plan.year = spec.year
@@ -120,7 +124,7 @@ class Planner:
         products, unknown_product = self.catalog.selections(standalone, "product")
         store_id = stores[0] if stores else None
         product_id = products[0] if products else None
-        plan.slots.update(stores=stores, products=products)
+        plan.slots.update(stores=stores, products=products, cleared_filters=inherited.get("cleared_filters", []))
         plan.store_id = store_id or (inherited.get("store_id") if not unknown_store else None)
         plan.product_id = product_id or (inherited.get("product_id") if not unknown_product else None)
 
@@ -147,6 +151,17 @@ class Planner:
                 self.data_period["end"],
             )
             return plan
+        topic = E.fact_topic(standalone)
+        plan.slots["fact_topic"] = topic
+        # 目录只命中了若干商品名共用的简称时，先让用户明确商品。
+        if topic and not products and not stores:
+            subject = re.match(r"^(.{2,12}?)的", standalone.strip())
+            if subject:
+                names = [p["product_name"] for p in self.catalog.products if subject[1] in p["product_name"]]
+                if len(names) > 1:
+                    plan.intent, plan.kind = "clarify", "ambiguous_product"
+                    plan.refusal = "请明确要查的商品：" + "、".join(names) + "。"
+                    return plan
         self._choose_kind(plan, spec)
         self._check_period(plan, spec)
         self._build_search_query(plan, spec)
@@ -175,7 +190,7 @@ class Planner:
 
     def _fill_measure(self, plan: Plan, spec: TimeSpec, inherited: dict) -> None:
         text = plan.standalone
-        metric = E.find_metric(text)
+        metric = E.find_metric(plan.question) or E.find_metric(text)
         plan.metric = metric or inherited.get("metric") or "net_revenue"
         plan.notes.append(
             "识别：指标=%s 门店=%s 商品=%s 时间=%s"
@@ -230,6 +245,14 @@ class Planner:
             or (asks_business and plan.slots.get("time_scoped"))
         )
         compares = len(windows) > 1 and E.has_any(text, E.TREND_WORDS)
+        if compares and len(windows) == 2 and "比" in plan.question:
+            # “A 比 B”以 B 为基期；普通“9 月和 10 月对比”沿用时间先后顺序。
+            left, _, right = plan.question.partition("比")
+            if right and not right.startswith("较"):
+                left_windows = parse_time(left, self.today).windows
+                right_windows = parse_time(right, self.today).windows
+                if len(left_windows) == len(right_windows) == 1 and set(left_windows + right_windows) == set(windows):
+                    windows = right_windows + left_windows
         if asks_target:
             plan.kind, plan.intent = "target", "hybrid"
         elif asks_price and plan.product_id:
@@ -237,6 +260,10 @@ class Planner:
         elif (asks_why or abnormal) and has_subject and (explicit_metric or abnormal):
             # “怎么这么低”“一单都没有”也是在问原因，不必出现“为什么”三个字。
             plan.kind, plan.intent = "anomaly", "hybrid"
+        elif (may_query and not asks_policy and E.has_any(text, E.STORE_WORDS)
+              and not plan.store_id and "store" not in plan.slots["cleared_filters"]):
+            # 门店分组与时间窗口相互独立，先保留分组，再逐个窗口执行。
+            plan.kind, plan.intent = "by_store", "data"
         elif compares:
             # 两个时间 + 比较说法：问的就是这两段时间的数字，指标没写就按净营业额。
             plan.window, plan.compare_window = windows[0], windows[1]
@@ -254,10 +281,10 @@ class Planner:
             plan.kind, plan.intent = "payment", "data"
         elif asks_rank and E.has_any(text, E.CATEGORY_WORDS):
             plan.kind, plan.intent = "category", "data"
-        elif E.has_any(text, E.STORE_WORDS) and not plan.store_id:
+        elif E.has_any(text, E.STORE_WORDS) and not plan.store_id and "store" not in plan.slots["cleared_filters"]:
             # “各门店 7 月营业额分别是多少”没有排名词，但要的就是分店明细。
             plan.kind, plan.intent = "by_store", "data"
-        elif asks_rank:
+        elif asks_rank and not plan.store_id:
             plan.kind, plan.intent = "top_products", "data"
         elif E.has_any(text, E.DAILY_WORDS):
             plan.kind, plan.intent = "daily", "data"
@@ -299,7 +326,8 @@ class Planner:
         if not plan.needs_data or not plan.window:
             return
         start, end = plan.window
-        if end < self.data_period["start"] or start > self.data_period["end"]:
+        windows = plan.slots.get("windows") or [plan.window]
+        if all(b < self.data_period["start"] or a > self.data_period["end"] for a,b in windows):
             plan.intent = "refusal"
             plan.kind = "out_of_period"
             plan.refusal = "数据库里只有 %s 至 %s 的销售明细，%s 至 %s 没有任何数据。" % (
@@ -329,8 +357,10 @@ class Planner:
                 parts.extend(words)
             elif key == "payment" and plan.kind == "payment":
                 parts.extend(words)
-            elif key == "hours" and E.has_any(plan.standalone, ("营业到", "几点", "营业时间", "开门", "关门")):
+            elif key == "hours" and E.has_any(plan.standalone, ("营业到", "营业时间", "开门", "关门")):
                 parts.extend(words)
+        if plan.slots.get("fact_topic"):
+            parts.append(E.FACT_TOPICS[plan.slots["fact_topic"]][1][0])
         plan.search_query = " ".join(parts)
 
 

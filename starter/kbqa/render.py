@@ -69,21 +69,14 @@ def describe_compare(compare: dict, metric: str, scope_a: str, scope_b: str) -> 
     label = METRIC_LABELS[metric]
     if delta["delta"] is None:
         return "%s 与 %s 的%s无法比较，其中一个区间没有有效订单。" % (scope_a, scope_b, label)
-    unit = " 元" if metric in MONEY_METRICS else ""
-    return (
-        "%s的%s为 %s，%s为 %s，%s了 %s%s（%s）。"
-        % (
-            scope_b,
-            label,
-            metric_value(metric, second),
-            scope_a,
-            metric_value(metric, first),
-            delta["direction"],
-            abs(delta["delta"]) if metric not in MONEY_METRICS else money(abs(delta["delta"])),
-            unit,
-            ("%+.2f%%" % delta["pct"]) if delta["pct"] is not None else "无法计算百分比",
-        )
-    )
+    gap = metric_value(metric, {metric: abs(delta["delta"])})
+    if delta["delta"] == 0:
+        conclusion = "两个区间持平"
+    else:
+        higher = scope_b if delta["delta"] > 0 else scope_a
+        pct = ("%+.2f%%" % delta["pct"]) if delta["pct"] is not None else "基期为零"
+        conclusion = f"{higher}更高，相差 {gap}，比较区间相对基期{delta['direction']}了 {gap}（{pct}）"
+    return f"{scope_a}的{label}为 {metric_value(metric, first)}，{scope_b}为 {metric_value(metric, second)}。{conclusion}。"
 
 
 def describe_payment(result: dict, scope: str, focus: str = "") -> str:
@@ -113,23 +106,16 @@ def describe_top(result: dict, scope: str, limit: int = 3) -> str:
     return "%s 卖得最好的是%s。" % (scope, "；".join(pieces))
 
 
-def describe_by_store(result: dict, scope: str, limit: int = 5) -> str:
-    stores = result.get("stores") or []
+def describe_by_store(result: dict, scope: str, metric="net_revenue", ascending=False) -> str:
+    stores = result["stores"]
     if not stores:
-        return "%s：区间内没有销售记录。" % scope
-    pieces = [
-        "%s %s 净营业额 %s 元"
-        % (store["store_id"], store.get("store_name", ""), money(store["net_revenue"]))
-        for store in stores[:limit]
-    ]
-    top = stores[0]
-    return "%s 净营业额最高的是 %s %s，为 %s 元；各店依次为：%s。" % (
-        scope,
-        top["store_id"],
-        top.get("store_name", ""),
-        money(top["net_revenue"]),
-        "，".join(pieces),
-    )
+        return f"{scope}没有门店记录。"
+    label = METRIC_LABELS[metric]
+    best = stores[0][metric]
+    winners = [r["store_id"] for r in stores if best is not None and r[metric] == best]
+    lead = (label + ("最低" if ascending else "最高") + "的是 " + "、".join(winners)) if winners else "暂无可比较数值"
+    rows = [f"{r['store_id']} {r['store_name']} {metric_value(metric, r)}" for r in stores]
+    return f"{scope} {lead}。各店{label}为 " + "，".join(rows) + "。"
 
 
 def describe_category(result: dict, scope: str) -> str:
