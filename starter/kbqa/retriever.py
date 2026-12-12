@@ -13,7 +13,8 @@ from .evidence import Evidence, rerank
 from .index import BM25Index, load_index
 from .loader import ARCHIVED, RETIRED
 from .sanitize import sanitize
-from .tokenizer import content_tokens, tokenize
+from .timeparse import policy_date
+from .tokenizer import content_tokens, normalise, tokenize
 
 ALIAS_WEIGHT = 0.6
 #: 单字（“月”“日”“店”）在二元组的世界里基本是噪声，降权但不丢弃。
@@ -256,7 +257,13 @@ class Retriever:
         historical: Optional[bool] = None,
         fill_from_index: bool = False,
     ) -> SearchResult:
-        as_of = as_of or self.today
+        # 公开检索不经过问答规划器。必须在构造 allowed 之前定时点，
+        # 否则当时有效的旧版连打分机会都没有。调用方给定的日期优先。
+        point = policy_date(normalise(query), self.today) if as_of is None else None
+        as_of = as_of or point or self.today
+        if point and year is None:
+            # “去年”已由日历解析过，不能再从查询时点减一年。
+            year = point.year
         if year is None:
             years = {int(y) for y in re.findall(r"(?<!\d)(20\d{2})\s*年", query)}
             if "今年" in query or "本年" in query:
@@ -267,8 +274,8 @@ class Retriever:
             if len(years) == 1:
                 year = years.pop()
         if historical is None:
-            # `/api/retrieve` 没有规划器，问句里的“旧口径/以前”只能在这里认。
-            historical = wants_historical(query)
+            # 没有指定时点的旧版请求才放宽过滤，避免“当时的规定”放进未来版本。
+            historical = point is None and wants_historical(query)
         allowed: set[int] = set()
         filtered: list[dict] = []
         excluded: set[str] = set()

@@ -419,3 +419,26 @@ def _as_of(spec: TimeSpec, today: date) -> date:
     latest = max(window[1] for window in spec.windows)
     asked = date.fromisoformat(latest)
     return min(asked, today)
+
+
+# 检索只需要一个可定位的日历时点。金额、活动编号和“过去一个月”均不指定制度版本。
+# 先找出日期原文，再交给问答的日历校验，避免把大段检索文本当成多窗口统计题。
+_POLICY_DATE = re.compile(
+    rf"(?<![\d零一二两三四五六七八九十])(?:"
+    rf"(?:(?:20\d{{2}}\s*年|今年|本年|去年)\s*)?(?:{_NUM})\s*月份?"
+    rf"(?:\s*(?:{_NUM})\s*[日号])?"
+    r"|20\d{2}[-/]\d{1,2}(?:[-/]\d{1,2})?(?!\d|[-/]\d)"
+    r"|上个月|上月|本月|这个月)"
+)
+
+
+def policy_date(text: str, today: date) -> Optional[date]:
+    """仅推断单一时点。多个日期没有唯一适用版本，不能擅自选最后一个。"""
+    matches = _POLICY_DATE.finditer(text)
+    point = next(matches, None)
+    if not point or next(matches, None):
+        return None
+    spec = parse_time(point[0], today)
+    if spec.unresolved or len(spec.windows) != 1:
+        return None
+    return spec.as_of

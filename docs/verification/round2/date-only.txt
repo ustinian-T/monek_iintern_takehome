@@ -1,0 +1,5 @@
+.............FF...........................                               [100%]
+=========================== short test summary info ===========================
+FAILED starter/tests/test_policy_versions.py::test_recharge_switch[2026年6月30日-KB-010]
+FAILED starter/tests/test_policy_versions.py::test_recharge_switch[2026 年 7 月 1 日-KB-011]
+2 failed, 40 passed, 1 warning in 1.72s
