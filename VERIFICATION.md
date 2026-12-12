@@ -7,9 +7,10 @@
 | 检查 | 实测结果 |
 |---|---|
 | 反馈三题 | HTTP 接口修前 0/3，修后 3/3。包含对应退款期限或赠送金额的原文均排在第一，且为正分、非补位。[修前](docs/verification/round2/before.json) · [修后](docs/verification/round2/after.json) |
-| 版本专项 | 首批 42 项从 23 项失败缩减至 2 项失败。继续增加切换日前、月初、短问句和同名事件等 10 项，最终 [52/52](docs/verification/round2/green.txt)。这些测试已计入全仓总数。[定位过程](DEBUG_LOG.md#round-two) |
+| 版本专项 | 首批 42 项从 23 项失败缩减至 2 项失败。继续增加切换日前、月初、短问句和同名事件等 10 项，原第二轮最终 52/52；本次独立复查新增无版本链未来制度用例后为 **53/53**。这些测试已计入全仓总数。[定位过程](DEBUG_LOG.md#round-two) · [专项源码](starter/tests/test_policy_versions.py) |
+| 独立生效日边界 | 新建不参与修复的 KB-901/KB-902 临时库，修复前未来版本在五月和“现在”均为正分命中；`2ff6f6a` 后仅 KB-901 真实命中，KB-902 被过滤，补位则为零分且带 `padded: true`。 |
 | 逐日检索 | 在三版退款库及三份打乱编号、加入干扰文档的副本上，逐日检查 2026-01-01 到 2026-09-01。244 天 × 3 种日期写法 × 4 个问法 × 4 份库，共 11,712 次检索。有效条款在首位 11,225 次、第二位 483 次、第三位 4 次。同链其他版本没有正分命中。[脚本](docs/verification/verify_policy_dates.py) · [逐版本名次统计](docs/verification/round2/calendar.json) |
-| 全仓测试 | 完整复跑 986 项通过，另有 36 个子测试通过。FastAPI TestClient 输出 1 条依赖弃用警告。[复跑输出](docs/verification/round2/pytest.txt) |
+| 全仓测试 | 本次完整复跑 **987 项通过，另有 36 个子测试通过**。FastAPI TestClient 输出 1 条依赖弃用警告。[复跑输出](docs/verification/round2/pytest.txt) |
 | 公开评测 | HTTP 共 22/22。指标 6/6、检索 15/15、健康检查 1/1。[逐题报告](docs/verification/round2/official/report.md) · [原始计分项](docs/verification/round2/official/report.json) |
 | 排序与换库 | 公开检索 [15/15 首位](docs/verification/round2/ranking.json)，原问及改写 [120/120 首位](docs/verification/round2/sensitivity.json)，[片段依据 42/42](docs/verification/round2/support.json)。另测 [126 次重编号及 192 次合成库查询](docs/verification/round2/corpora.json)，均通过。 |
 | 交易及并发 | 原库和 64 套生成账本共 [50,352 次汇总、63,805 条逐日记录](docs/verification/round2/sales.json)通过对账。冷启动、串行与并发合计 [585 次 HTTP 请求](docs/verification/round2/http.json)符合预期。 |
