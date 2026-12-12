@@ -1,4 +1,38 @@
-# 第一轮最终验证记录
+# 验证记录
+
+## 第二轮 · 按时点选择制度版本
+
+出题方第一轮第三套题的反馈为 39/42。本轮只收到三道未通过的问句和构造条件。下表区分公开评测、本地回放和额外生成的用例。服务从 `git archive 784a75d` 导出，使用 Python 3.12.14 编译和重建。原库 18,506 条交易保留 18,168 条，索引 35 篇、186 个片段。所有版本变体只写在临时目录。
+
+| 检查 | 实测结果 |
+|---|---|
+| 反馈三题 | HTTP 接口修前 0/3，修后 3/3。包含对应退款期限或赠送金额的原文均排在第一，且为正分、非补位。[修前](docs/verification/round2/before.json) · [修后](docs/verification/round2/after.json) |
+| 版本专项 | 首批 42 项从 23 项失败缩减至 2 项失败。继续增加切换日前、月初、短问句和同名事件等 10 项，最终 [52/52](docs/verification/round2/green.txt)。这些测试已计入全仓总数。[定位过程](DEBUG_LOG.md#round-two) |
+| 逐日检索 | 在三版退款库及三份打乱编号、加入干扰文档的副本上，逐日检查 2026-01-01 到 2026-09-01。244 天 × 3 种日期写法 × 4 个问法 × 4 份库，共 11,712 次检索。有效条款在首位 11,225 次、第二位 483 次、第三位 4 次。同链其他版本没有正分命中。[脚本](docs/verification/verify_policy_dates.py) · [逐版本名次统计](docs/verification/round2/calendar.json) |
+| 全仓测试 | 完整复跑 986 项通过，另有 36 个子测试通过。FastAPI TestClient 输出 1 条依赖弃用警告。[复跑输出](docs/verification/round2/pytest.txt) |
+| 公开评测 | HTTP 共 22/22。指标 6/6、检索 15/15、健康检查 1/1。[逐题报告](docs/verification/round2/official/report.md) · [原始计分项](docs/verification/round2/official/report.json) |
+| 排序与换库 | 公开检索 [15/15 首位](docs/verification/round2/ranking.json)，原问及改写 [120/120 首位](docs/verification/round2/sensitivity.json)，[片段依据 42/42](docs/verification/round2/support.json)。另测 [126 次重编号及 192 次合成库查询](docs/verification/round2/corpora.json)，均通过。 |
+| 交易及并发 | 原库和 64 套生成账本共 [50,352 次汇总、63,805 条逐日记录](docs/verification/round2/sales.json)通过对账。冷启动、串行与并发合计 [585 次 HTTP 请求](docs/verification/round2/http.json)符合预期。 |
+
+**首次运行异常。** [首次全仓输出](docs/verification/round2/pytest-first.txt)记录 985 项通过、1 项失败。评测器的 `TestAdversarialResponses.test_huge_response_body` 使用自建 HTTP 服务返回超大正文，断言期待含 MB 的拒绝原因，实际遇到 Windows 连接重置 10054。单独连跑五次，首次再次出现重置，其后四次通过。在同一份代码上完整复跑通过。该项没有调用业务服务，未修改评测器、屏蔽用例或放宽断言。输出中的本机绝对路径已整理为相对路径。
+
+**复跑。** 在根目录按下列顺序执行。运行公开评测前按 [README](README.md) 启动服务。日历扫描直接调用检索器，反馈三题则由 TestClient 调用公开接口。
+
+```sh
+python -m compileall -q starter eval docs
+python -m pytest -q starter/tests/test_policy_versions.py
+python -m pytest -q starter/tests eval/tests
+python docs/verification/verify_policy_dates.py starter/var/calendar.json
+python docs/ranking/audit.py starter/var/ranking.json
+python docs/ranking/sensitivity.py starter/var/sensitivity.json
+python docs/ranking/check_support.py starter/var/support.json
+python docs/verification/verify_corpora.py starter/var/corpora.json
+python docs/verification/verify_sales.py starter/var/sales.json
+python docs/verification/verify_http.py starter/var/http.json
+python eval/run_eval.py --base-url http://127.0.0.1:8000 --questions eval/public_questions.jsonl --out starter/var/public-report
+```
+
+## 第一轮验证存档
 
 ## 第五轮复查
 

@@ -1,8 +1,10 @@
 # Moneki 实习作业 · 餐饮经营指标与知识库检索
 
-第一轮提交。服务使用 Python 3.12、FastAPI 和 SQLite，从 POS 明细计算经营指标，并从公司制度和通知中检索带出处的原文。默认在本地运行，无需大模型 Key。随包数据的业务基准日为 2026-09-01。
+服务使用 Python 3.12、FastAPI 和 SQLite，从 POS 明细计算经营指标，并从公司制度和通知中检索带出处的原文。默认在本地运行，无需大模型 Key。随包数据的业务基准日为 2026-09-01。
 
-**公开评测从 7/22 提升到 22/22**，其中指标 6/6、检索 15/15、健康检查 1/1。服务提交 `0def123` 在干净副本上通过全仓 934 项测试，另有 36 个子测试通过。[公开逐题报告](docs/verification/fifth/official/report.md) · [全仓测试输出](docs/verification/fifth/pytest.txt)
+**第二轮集中修复了按月份查询历史制度的问题。** 第一轮出题方三次评测为 22/22、29/29、39/42。按反馈在临时知识库复现后，三道题所需的条款均从前五缺失提升到首位。出题方未提供第三份数据，最终成绩待复测。[调试过程与前五对照](DEBUG_LOG.md#round-two) · [专项测试](starter/tests/test_policy_versions.py)
+
+服务提交 `784a75d` 在干净副本上复跑公开评测 **22/22**，全仓复跑通过 986 项测试及 36 个子测试。[公开逐题报告](docs/verification/round2/official/report.md) · [全仓输出](docs/verification/round2/pytest.txt) · [首次运行的连接重置与复跑情况](VERIFICATION.md)
 
 ## 启动服务
 
@@ -67,6 +69,17 @@ python -m kbqa.rebuild
 
 销售明细按七列去重，金额逐行舍入到分。退款冲减净营业额，退款金额按正值展示；有效订单只在正销售行中按订单号去重，客单价以有效订单数为分母。文档注明适用门店和版本时，检索按查询范围及有效期筛选。[指标口径手册](knowledge_base/handbook/KB-001_指标口径手册_v3.md) · [完整接口契约与示例](docs/API_CONTRACT.md)
 
+## 按时间检索制度
+
+问“现在”时使用服务的业务基准日。指定日期时，旧版适用到新版生效的前一天。只指定月份时，以月末为准，尚未结束的月份最多取到业务基准日。例如随包退款政策在 6 月 15 日切换，问 6 月 14 日会找到旧版，问 6 月 15 日或只问 6 月则找到新版。跨越换版日的业务请写明日期。返回的 `status` 保留文档目前的状态，历史时点的有效条款可能标为“已废止”。
+
+从根目录运行以下命令可以复现换版检查。第三版退款政策由测试在临时目录构造，原始文档保持不变。
+
+```sh
+python -m pytest -q starter/tests/test_policy_versions.py
+python docs/verification/verify_policy_dates.py starter/var/policy-dates.json
+```
+
 ## 修复过程与交付材料
 
 接手时，原有 17 项测试全绿，公开 HTTP 评测却只有 7/22。先将退款、同单多条明细、版本切换和片段缺失写成失败用例，再逐项修改清洗、聚合和索引。达到 22/22 后继续核对检索原文，发现命中正确文档时仍可能只返回邮件免责声明，于是把“片段是否支持答案”也加入验收。[基线与逐项调试记录](DEBUG_LOG.md) · [检索排序复盘](RANKING.md)
@@ -78,5 +91,5 @@ python -m kbqa.rebuild
 | [DEBUG_LOG.md](DEBUG_LOG.md) | 现象、假设、验证、根因、修复提交、回归用例，以及 AI 误判的纠正过程。 |
 | [VERIFICATION.md](VERIFICATION.md) | 最新结果、各阶段独立夹具、账本对账、换库和并发检查的原始明细。 |
 | [测试设计](docs/TEST_PLAN.md) · [服务测试源码](starter/tests/) | 业务预期如何从原始交易或制度条款推出，以及异常输入和边界的断言。 |
-| [LEARNING.md](LEARNING.md) | 第一轮独立复查的一页学习记录。出题方的第二轮数据和评测报告尚待提供。 |
+| [LEARNING.md](LEARNING.md) | 一页学习记录，说明如何定位问题、修正判断和安排后续验证。 |
 | [原始作业说明](https://github.com/ustinian-T/monek_iintern_takehome/blob/ead68f91b92281fbdeb92c0a5446d1f75dc27d50/README.md) | 两轮任务、提交要求和评分方式的原文。 |
