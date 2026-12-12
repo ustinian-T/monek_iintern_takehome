@@ -76,6 +76,48 @@ def test_historical_language_cannot_authorize_future_versions(mixed_kb):
         assert TERMS["KB-010"] in body["answer"]
 
 
+def test_historical_answer_distinguishes_successor_from_current(mixed_kb):
+    # 第一版的直接后继也已废止。历史说明若指向现行制度，必须走到生效的第三版。
+    with cached_client(REAL_DATA_DIR, *mixed_kb) as http:
+        body = chat(http, "以前的退款政策，买完几天内凭小票可以申请退款")
+        assert TERMS["KB-012"] in body["answer"]
+        assert "现行规定见 KB-071" in body["answer"]
+        assert "现行规定见 KB-013" not in body["answer"]
+
+
+def test_days_are_not_a_count_of_refund_cases(mixed_kb):
+    # “几天”需要时长，不能用同篇的每月笔数阈值回答。
+    with cached_client(REAL_DATA_DIR, *mixed_kb) as http:
+        body = chat(http, "以前的外卖退款政策是几天")
+        assert TERMS["KB-012"] in body["answer"], body
+
+
+@pytest.mark.parametrize(
+    "metadata,expected",
+    [
+        ("effective_from: 2030-03-01", "KB-770"),
+        ("effective_from: 2030-03-02", None),
+        ("effective_from: 2030-03-01\nstores: [S02]", None),
+        ("effective_from: 2030-03-01\nsuperseded_by: KB-771", None),
+        ("effective_from: 2030-03-01\nsuperseded_by: KB-779", None),
+        ("status: 现行", None),
+    ],
+)
+def test_successor_note_requires_verifiable_cutover(tmp_path, metadata, expected):
+    # 后继文档存在也不足以证明它今天在本店适用，特别要防止循环引用。
+    kb = make_kb(
+        tmp_path / "kb",
+        {
+            "KB-771.md": (
+                "---\neffective_from: 2029-01-01\nsuperseded_by: KB-770\n---\n寄存规定。"
+            ),
+            "KB-770.md": f"---\n{metadata}\n---\n寄存规则修订。",
+        },
+    )
+    engine = build_retriever(kb, tmp_path / "index.json", date(2030, 3, 1))
+    assert engine.current_successor("KB-771", "S01") == expected
+
+
 @pytest.mark.parametrize(
     "question,expected",
     [

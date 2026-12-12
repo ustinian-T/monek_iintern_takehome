@@ -9,7 +9,7 @@ from typing import Callable, Optional
 
 from . import entities as E
 from .followup import FollowUps
-from .timeparse import TimeSpec, parse_time
+from .timeparse import TimeSpec, parse_time, policy_context
 
 #: 意图 -> 检索时补充的领域同义词。纯语言层面的扩写，帮助“卖多少钱”命中“售价/调价”。
 INTENT_KEYWORDS = {
@@ -163,6 +163,7 @@ class Planner:
                     plan.refusal = "请明确要查的商品：" + "、".join(names) + "。"
                     return plan
         self._choose_kind(plan, spec)
+        self._set_policy_time(plan, spec)
         self._check_period(plan, spec)
         self._build_search_query(plan, spec)
         recent = [
@@ -204,15 +205,22 @@ class Planner:
         plan.slots["metric_explicit"] = bool(metric)
         plan.slots["time_explicit"] = bool(spec.explicit and spec.windows)
         plan.slots["time_scoped"] = bool(spec.explicit or spec.relative_now)
-        # 问旧版有两种问法：给了具体日期的，按那天生效的版本选（as-of）；
-        # 只说“以前/旧口径”没给日期的，才整体解除“已废止”过滤。
-        dated = bool(spec.windows) and spec.as_of is not None and spec.as_of < self.today
+
+    def _set_policy_time(self, plan: Plan, spec: TimeSpec) -> None:
+        # 经营统计使用完整区间。单独问制度时，“月初”“切换日前”与直接检索共用时点。
+        text = plan.standalone
+        point = None
+        if plan.intent == "doc":
+            point, _ = policy_context(E.normalise(text), self.today)
+            if point:
+                plan.as_of, plan.year = point, point.year
+        dated = point is not None or bool(spec.windows and spec.as_of and spec.as_of < self.today)
         plan.slots["historical"] = E.wants_historical(text) and not dated
         plan.slots["as_of_dated"] = dated
         if plan.slots["historical"]:
             plan.notes.append("问的是过去那一版的规定，已把已废止的文档放回检索范围。")
         elif dated and E.wants_historical(text):
-            plan.notes.append("问的是 %s 当时的规定，按 effective_from 选当时生效的版本。" % spec.as_of)
+            plan.notes.append("问的是 %s 当时的规定，按 effective_from 选当时生效的版本。" % plan.as_of)
 
     def _choose_kind(self, plan: Plan, spec: TimeSpec) -> None:
         """先判断这是“问数字”还是“问规定”，再细分到具体的取数方式。"""

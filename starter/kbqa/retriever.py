@@ -14,7 +14,7 @@ from .index import BM25Index, load_index
 from .loader import ARCHIVED, RETIRED
 from .sanitize import sanitize
 from .timeparse import policy_context
-from .tokenizer import content_tokens, normalise, tokenize
+from .tokenizer import content_tokens, month_terms, normalise, tokenize
 
 ALIAS_WEIGHT = 0.6
 #: 单字（“月”“日”“店”）在二元组的世界里基本是噪声，降权但不丢弃。
@@ -69,6 +69,8 @@ class SearchResult:
     expansions: list[str]
     filtered: list[dict]
     coverage: float = 0.0
+    # 选版后挑句也要匹配业务主题，不能再靠发布日期判定哪句话能作答。
+    policy_topic: str = ""
 
     @property
     def ranked(self) -> list[Hit]:
@@ -111,19 +113,41 @@ class Retriever:
 
     # -- 元数据过滤 -------------------------------------------------------------
 
+    def _reports_on(self, doc_id: str, as_of: date) -> bool:
+        """晚于统计月发布的回顾资料可以描述该月，制度的生效日不能这样回推。"""
+        meta = self.index.docs_meta[doc_id]
+        if doc_id in self._in_chain or meta.get("superseded_by") or meta.get("status") in RETIRED:
+            return False
+        title = meta.get("title", "")
+        kind = meta.get("type")
+        if kind == "参考资料":
+            if not re.search(r"汇总|回顾|复盘|月报|周报|统计报告", title):
+                return False
+        elif kind not in {"周报", "月报", "复盘", "活动复盘", "统计报告"}:
+            return False
+        # 年和月都需要证据，避免同名跨年报告互相替代。
+        return (
+            meta.get("title_year") == as_of.year
+            and f"month:{as_of.month}" in month_terms(normalise(title))
+        )
+
     def _eligible(
         self, doc_id: str, as_of: date, store_id: Optional[str], historical: bool = False
     ) -> Optional[str]:
         """返回排除原因；返回 None 表示这篇文档可以进入打分。
 
-        问的就是“以前那一版”时（`historical`），不再按生效时间过滤：
-        否则已废止的文档永远取不回来，而它恰恰是答案。
+        泛历史问法允许命中已废止的文件，仍然不能命中尚未生效的文件。
         """
         meta = self.index.docs_meta.get(doc_id, {})
         if store_id and meta.get("stores_explicit") and store_id not in (meta.get("stores") or []):
             if not meta.get("stores"):
                 return "文档声明不适用任何门店"
             return "文档声明只适用于 %s，与问题里的 %s 不符" % (",".join(meta.get("stores") or []), store_id)
+        starts = meta.get("effective_from")
+        if starts and starts > as_of.isoformat():
+            # 先检查生效下界，再允许查旧版。尚未发布的回顾资料也不能参与打分。
+            if starts > self.today.isoformat() or not self._reports_on(doc_id, as_of):
+                return "该版本自 %s 起才生效，晚于问题所指的 %s" % (starts, as_of.isoformat())
         if historical:
             return None
         ends = self._effective_to.get(doc_id)
@@ -132,11 +156,22 @@ class Retriever:
             return "文档已废止，缺少可核实的切换日期"
         if ends and as_of.isoformat() >= ends:
             return "该版本自 %s 起已被 %s 取代" % (ends, meta.get("superseded_by"))
-        starts = meta.get("effective_from")
-        # 有明确生效日的资料都不能提前适用，不限于已经有后继的版本链。
-        # 没有元数据日期的临时通知仍保留原句日期作为检索线索。
-        if starts and starts > as_of.isoformat():
-            return "该版本自 %s 起才生效，晚于问题所指的 %s" % (starts, as_of.isoformat())
+        return None
+
+    def current_successor(self, doc_id: str, store_id: str | None) -> str | None:
+        """从历史引用沿已生效的替代关系找现行版。断链、缺日期或循环时不猜。"""
+        seen = set()
+        while doc_id not in seen:
+            seen.add(doc_id)
+            cutover = self._effective_to.get(doc_id)
+            if not cutover or cutover > self.today.isoformat():
+                break
+            doc_id = self.index.docs_meta[doc_id]["superseded_by"]
+            meta = self.index.docs_meta[doc_id]
+            if meta.get("superseded_by") and not self._effective_to.get(doc_id):
+                break
+            if meta.get("status") not in ARCHIVED and not self._eligible(doc_id, self.today, store_id):
+                return doc_id
         return None
 
     def _multiplier(
@@ -271,16 +306,15 @@ class Retriever:
     ) -> SearchResult:
         # 公开检索不经过问答规划器。必须在构造 allowed 之前定时点，
         # 否则当时有效的旧版连打分机会都没有。调用方给定的日期优先。
-        point, topic = None, query
-        if as_of is None:
-            point, topic = policy_context(normalise(query), self.today)
+        # 规划器给出日期时仍需识别主题，供检索和引用挑句使用。时点本身不覆盖。
+        point, topic = policy_context(normalise(query), self.today)
         if historical is None:
             # 仅在两个入口都没有指定时点时，“当时的规定”才表示不限日期的旧版查询。
             historical = as_of is None and point is None and wants_historical(query)
         as_of = as_of or point or self.today
         if point and year is None:
             # “去年”已由日历解析过，不能再从查询时点减一年。
-            year = point.year
+            year = as_of.year
         if year is None:
             years = {int(y) for y in re.findall(r"(?<!\d)(20\d{2})\s*年", query)}
             if "今年" in query or "本年" in query:
@@ -306,9 +340,15 @@ class Retriever:
         scores = self._score_query(query, allowed, concepts)
         # 同名通知靠日期区分，制度则靠日期选版。保留所有原句分数，
         # 仅给版本链中的片段再按业务主题打分，防止周报靠重复年月盖过条款。
+        policy_topic = ""
         if point and topic and self._in_chain and scores:
             topical = self._score_query(topic, allowed, concepts)
             if topical:
+                # 仅当业务主题最匹配版本化制度时，引用挑句才去掉时间状语。
+                # 查具体事件仍需要用日期区分同名通知。
+                best = max(topical, key=topical.get)
+                if self.index.chunks[best].doc_id in self._in_chain:
+                    policy_topic = topic
                 # 两次查询词数不同，按最高分对齐尺度。取大值避免相同词命中两次累加。
                 scale = max(scores.values()) / max(topical.values())
                 for pos, value in topical.items():
@@ -369,6 +409,7 @@ class Retriever:
 
         return SearchResult(
             hits=hits,
+            policy_topic=policy_topic,
             query=query,
             terms=content_tokens(query),
             expansions=expansions,

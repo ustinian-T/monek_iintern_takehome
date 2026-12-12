@@ -80,7 +80,8 @@ class Answerer(HybridAnswers):
         citations: list[dict] = []
         used_terms: set[str] = set()
         best_score = candidates[0]["raw"] if candidates else 0.0
-        query_terms = set(content_tokens(plan.search_query))
+        # 制度日期只用来选版，不能让仅重复日期的活动或通知成为补充引用。
+        query_terms = set(content_tokens(result.policy_topic or plan.search_query))
         best = candidates[0]["score"] if candidates else 0.0
         # 同一制度可能分别写折率和叠加限制。每条结论独立核对原文，
         # 只为尚未回答的焦点追加引用，允许另一篇制度补充，避免拼接成原文中不存在的句子。
@@ -121,11 +122,11 @@ class Answerer(HybridAnswers):
             if len(citations) >= limit:
                 break
         if plan.slots.get("historical") and citations:
-            superseded = self.retriever.index.docs_meta.get(citations[0]["doc_id"], {})
-            successor = superseded.get("superseded_by")
-            if successor in self.retriever.index.docs_meta:
+            # 多次换版后直接后继可能也已废止，只有核实适用性后才提示现行版。
+            successor = self.retriever.current_successor(citations[0]["doc_id"], plan.store_id)
+            if successor:
                 lines.append(
-                    "这一版已经废止，现行规定见 %s《%s》，两者口径不同，报表一律按现行版。"
+                    "这一版已经废止，现行规定见 %s《%s》。"
                     % (successor, self.retriever.index.docs_meta.get(successor, {}).get("title", ""))
                 )
         want = expected_value_kind(plan.standalone)
@@ -173,7 +174,7 @@ class Answerer(HybridAnswers):
         for hit in self.answerable_hits(plan, result):
             meta = self.retriever.index.docs_meta.get(hit.doc_id, {})
             ranked = self.facts.rank(
-                plan.search_query, hit.doc_id, limit=3, require_value=require_value,
+                result.policy_topic or plan.search_query, hit.doc_id, limit=3, require_value=require_value,
                 accepts=lambda unit: self._supports_fact(plan, hit, unit)
             )
             # KB-001 §5.2：周报与纪要里的**数字**是估算，问经营数字时才让位；
