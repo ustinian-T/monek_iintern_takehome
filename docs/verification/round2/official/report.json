@@ -1,0 +1,864 @@
+{
+  "generated_at": "2026-12-12 12:20:10",
+  "base_url": "http://127.0.0.1:18734",
+  "questions_file": "eval/public_questions.jsonl",
+  "kb_dir": "knowledge_base",
+  "kb_docs_loaded": 35,
+  "timeout": 180.0,
+  "only": null,
+  "total": {
+    "points": 22.0,
+    "earned": 22.0,
+    "ratio": 1.0,
+    "questions": 22,
+    "passed": 22
+  },
+  "per_category": {
+    "metrics": {
+      "points": 6.0,
+      "earned": 6.0,
+      "questions": 6,
+      "passed": 6,
+      "ratio": 1.0
+    },
+    "retrieval": {
+      "points": 15.0,
+      "earned": 15.0,
+      "questions": 15,
+      "passed": 15,
+      "ratio": 1.0
+    },
+    "health": {
+      "points": 1.0,
+      "earned": 1.0,
+      "questions": 1,
+      "passed": 1,
+      "ratio": 1.0
+    }
+  },
+  "latency_seconds": {
+    "median": 0.015,
+    "max": 0.032,
+    "total": 0.296
+  },
+  "health": {
+    "status": "ok",
+    "llm_mode": "mock",
+    "kb_docs": 35,
+    "kb_chunks": 186,
+    "valid_sales_rows": 18168,
+    "today": "2026-09-01",
+    "data_period": {
+      "start": "2026-05-01",
+      "end": "2026-08-31"
+    },
+    "cleaning_report": {
+      "raw_rows": 18506,
+      "removed": {
+        "1_unparseable_date": 8,
+        "2_empty_amount": 150,
+        "3_qty_le_zero": 30,
+        "4_store_not_in_stores": 10,
+        "5_product_not_in_products": 40,
+        "6_duplicate_row": 100,
+        "zero_amount": 0,
+        "note_unparseable_amount": 0
+      },
+      "kept_rows": 18168,
+      "kept_sales_rows": 18086,
+      "kept_refund_rows": 82
+    },
+    "index_key": "685c8bf67b80",
+    "kb_warnings": [
+      "跳过没有 KB 编号的文件：README.md"
+    ]
+  },
+  "health_error": null,
+  "metrics_baselines": {},
+  "metrics_baseline_errors": {},
+  "kb_errors": [],
+  "questions": [
+    {
+      "id": "M01",
+      "category": "metrics",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.015,
+      "turns": [
+        {
+          "question": "GET /api/metrics/summary",
+          "passed": true,
+          "latency_seconds": 0.015,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "{\"start\": \"2026-06-01\", \"end\": \"2026-06-30\", \"store_id\": null, \"product_id\": null, \"net_revenue\": 157717.0, \"refund_amount\": 711.0, \"orders\": 4286, \"aov\": 36.8, \"qty\": 6572}",
+          "checks": [
+            {
+              "name": "request",
+              "passed": true
+            },
+            {
+              "name": "expect.aov",
+              "passed": true
+            },
+            {
+              "name": "expect.net_revenue",
+              "passed": true
+            },
+            {
+              "name": "expect.orders",
+              "passed": true
+            },
+            {
+              "name": "expect.qty",
+              "passed": true
+            },
+            {
+              "name": "expect.refund_amount",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "category": "metrics",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.016,
+      "turns": [
+        {
+          "question": "GET /api/metrics/summary",
+          "passed": true,
+          "latency_seconds": 0.016,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "{\"start\": \"2026-07-01\", \"end\": \"2026-07-31\", \"store_id\": \"S02\", \"product_id\": null, \"net_revenue\": 41098.0, \"refund_amount\": 214.0, \"orders\": 883, \"aov\": 46.54, \"qty\": 1333}",
+          "checks": [
+            {
+              "name": "request",
+              "passed": true
+            },
+            {
+              "name": "expect.aov",
+              "passed": true
+            },
+            {
+              "name": "expect.net_revenue",
+              "passed": true
+            },
+            {
+              "name": "expect.orders",
+              "passed": true
+            },
+            {
+              "name": "expect.qty",
+              "passed": true
+            },
+            {
+              "name": "expect.refund_amount",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "category": "metrics",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.0,
+      "turns": [
+        {
+          "question": "GET /api/metrics/summary",
+          "passed": true,
+          "latency_seconds": 0.0,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "{\"start\": \"2026-08-01\", \"end\": \"2026-08-31\", \"store_id\": null, \"product_id\": \"P21\", \"net_revenue\": 11072.0, \"refund_amount\": 0.0, \"orders\": 463, \"aov\": 23.91, \"qty\": 692}",
+          "checks": [
+            {
+              "name": "request",
+              "passed": true
+            },
+            {
+              "name": "expect.aov",
+              "passed": true
+            },
+            {
+              "name": "expect.net_revenue",
+              "passed": true
+            },
+            {
+              "name": "expect.orders",
+              "passed": true
+            },
+            {
+              "name": "expect.qty",
+              "passed": true
+            },
+            {
+              "name": "expect.refund_amount",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "category": "metrics",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.0,
+      "turns": [
+        {
+          "question": "GET /api/metrics/summary",
+          "passed": true,
+          "latency_seconds": 0.0,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "{\"start\": \"2026-06-18\", \"end\": \"2026-06-18\", \"store_id\": \"S02\", \"product_id\": \"P06\", \"net_revenue\": 3741.0, \"refund_amount\": 0.0, \"orders\": 54, \"aov\": 69.28, \"qty\": 129}",
+          "checks": [
+            {
+              "name": "request",
+              "passed": true
+            },
+            {
+              "name": "expect.aov",
+              "passed": true
+            },
+            {
+              "name": "expect.net_revenue",
+              "passed": true
+            },
+            {
+              "name": "expect.orders",
+              "passed": true
+            },
+            {
+              "name": "expect.qty",
+              "passed": true
+            },
+            {
+              "name": "expect.refund_amount",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "category": "metrics",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.015,
+      "turns": [
+        {
+          "question": "GET /api/metrics/summary",
+          "passed": true,
+          "latency_seconds": 0.015,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "{\"start\": \"2026-09-01\", \"end\": \"2026-09-30\", \"store_id\": null, \"product_id\": null, \"net_revenue\": 0.0, \"refund_amount\": 0.0, \"orders\": 0, \"aov\": null, \"qty\": 0}",
+          "checks": [
+            {
+              "name": "request",
+              "passed": true
+            },
+            {
+              "name": "expect.aov",
+              "passed": true
+            },
+            {
+              "name": "expect.net_revenue",
+              "passed": true
+            },
+            {
+              "name": "expect.orders",
+              "passed": true
+            },
+            {
+              "name": "expect.qty",
+              "passed": true
+            },
+            {
+              "name": "expect.refund_amount",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "category": "metrics",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.016,
+      "turns": [
+        {
+          "question": "GET /api/metrics/daily",
+          "passed": true,
+          "latency_seconds": 0.016,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "{\"days\": [{\"date\": \"2026-06-08\", \"net_revenue\": 0.0, \"orders\": 0, \"aov\": null}, {\"date\": \"2026-06-09\", \"net_revenue\": 0.0, \"orders\": 0, \"aov\": null}, {\"date\": \"2026-06-10\", \"net_revenue\": 0.0, \"orders\": 0, \"aov\": null}, {\"date\": \"2026-06-11\", \"net_revenue\": 0.0, \"orders\": 0, \"aov\": null}, {\"date\": \"2026-06-12\", \"net_revenue\": 842.0, \"orders\": 27, \"aov\": 31.19}]}",
+          "checks": [
+            {
+              "name": "request",
+              "passed": true
+            },
+            {
+              "name": "expect_days",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R01",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.016,
+      "turns": [
+        {
+          "question": "外卖订单多久内可以申请退款",
+          "passed": true,
+          "latency_seconds": 0.016,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-013\", \"KB-011\", \"KB-061\", \"KB-013\", \"KB-061\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_all",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.015,
+      "turns": [
+        {
+          "question": "牛肉poke 含哪些过敏原",
+          "passed": true,
+          "latency_seconds": 0.015,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-040\", \"KB-040\", \"KB-031\", \"KB-025\", \"KB-003\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_all",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.0,
+      "turns": [
+        {
+          "question": "Super Souper 周五晚上营业到几点",
+          "passed": true,
+          "latency_seconds": 0.0,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-062\", \"KB-029\", \"KB-030\", \"KB-042\", \"KB-062\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_all",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.016,
+      "turns": [
+        {
+          "question": "三文鱼那次断供供应商赔了多少钱",
+          "passed": true,
+          "latency_seconds": 0.016,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-022\", \"KB-021\", \"KB-029\", \"KB-024\", \"KB-021\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_all",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.016,
+      "turns": [
+        {
+          "question": "发票怎么开",
+          "passed": true,
+          "latency_seconds": 0.016,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-061\", \"KB-061\", \"KB-061\", \"KB-051\", \"KB-053\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_all",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R06",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.015,
+      "turns": [
+        {
+          "question": "净营业额怎么算，退款算不算进去",
+          "passed": true,
+          "latency_seconds": 0.015,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-001\", \"KB-001\", \"KB-001\", \"KB-051\", \"KB-060\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_all",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R07",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.016,
+      "turns": [
+        {
+          "question": "今年 618 牛肉poke 的活动价和目标销量",
+          "passed": true,
+          "latency_seconds": 0.016,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-023\", \"KB-023\", \"KB-023\", \"KB-024\", \"KB-023\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_all",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R08",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.015,
+      "turns": [
+        {
+          "question": "现在单笔充值 500 送多少",
+          "passed": true,
+          "latency_seconds": 0.015,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-011\", \"KB-011\", \"KB-011\", \"KB-011\", \"KB-011\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_all",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R09",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.0,
+      "turns": [
+        {
+          "question": "味噌拉面在数据库里叫什么",
+          "passed": true,
+          "latency_seconds": 0.0,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-003\", \"KB-003\", \"KB-040\", \"KB-030\", \"KB-003\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_all",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.032,
+      "turns": [
+        {
+          "question": "S04 为什么不卖吞拿鱼三明治了",
+          "passed": true,
+          "latency_seconds": 0.032,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-029\", \"KB-040\", \"KB-041\", \"KB-029\", \"KB-033\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_all",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R11",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.015,
+      "turns": [
+        {
+          "question": "冷萃乌龙茶首月的目标销量是多少",
+          "passed": true,
+          "latency_seconds": 0.015,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-028\", \"KB-029\", \"KB-028\", \"KB-040\", \"KB-028\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_all",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R12",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.016,
+      "turns": [
+        {
+          "question": "S03 六月停业几天，什么原因",
+          "passed": true,
+          "latency_seconds": 0.016,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-020\", \"KB-020\", \"KB-051\", \"KB-032\", \"KB-016\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_any",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R13",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.031,
+      "turns": [
+        {
+          "question": "台风那天几点提前闭店",
+          "passed": true,
+          "latency_seconds": 0.031,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-026\", \"KB-026\", \"KB-060\", \"KB-029\", \"KB-053\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_any",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R14",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.0,
+      "turns": [
+        {
+          "question": "S05 那天为什么只能收现金",
+          "passed": true,
+          "latency_seconds": 0.0,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-052\", \"KB-027\", \"KB-027\", \"KB-025\", \"KB-052\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_any",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R15",
+      "category": "retrieval",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.016,
+      "turns": [
+        {
+          "question": "员工折扣几折，能不能和活动叠加",
+          "passed": true,
+          "latency_seconds": 0.016,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "[\"KB-014\", \"KB-014\", \"KB-014\", \"KB-023\", \"KB-014\"]",
+          "checks": [
+            {
+              "name": "results_shape",
+              "passed": true
+            },
+            {
+              "name": "results_count",
+              "passed": true
+            },
+            {
+              "name": "gold_all",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N01",
+      "category": "health",
+      "points": 1.0,
+      "earned": 1.0,
+      "passed": true,
+      "latency_seconds": 0.015,
+      "turns": [
+        {
+          "question": "GET /api/health",
+          "passed": true,
+          "latency_seconds": 0.015,
+          "answer_type": null,
+          "citations": [],
+          "trace_id": null,
+          "answer": "{\"status\": \"ok\", \"llm_mode\": \"mock\", \"kb_docs\": 35, \"kb_chunks\": 186, \"valid_sales_rows\": 18168, \"today\": \"2026-09-01\", \"data_period\": {\"start\": \"2026-05-01\", \"end\": \"2026-08-31\"}, \"cleaning_report\": {\"raw_rows\": 18506, \"removed\": {\"1_unparseable_date\": 8, \"2_empty_amount\": 150, \"3_qty_le_zero\": 30, \"4_store_not_in_stores\": 10, \"5_product_not_in_products\": 40, \"6_duplicate_row\": 100, \"zero_amount\"…",
+          "checks": [
+            {
+              "name": "request",
+              "passed": true
+            },
+            {
+              "name": "expect.kb_docs",
+              "passed": true
+            },
+            {
+              "name": "expect.valid_sales_rows",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
