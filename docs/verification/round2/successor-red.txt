@@ -1,0 +1,5 @@
+.....FF...............................................................   [100%]
+=========================== short test summary info ===========================
+FAILED starter/tests/test_policy_acceptance.py::test_historical_answer_distinguishes_successor_from_current
+FAILED starter/tests/test_policy_acceptance.py::test_days_are_not_a_count_of_refund_cases
+2 failed, 68 passed, 1 warning in 2.70s

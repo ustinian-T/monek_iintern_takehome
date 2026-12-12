@@ -4,7 +4,7 @@
 
 **第二轮集中修复了按月份查询历史制度的问题。** 第一轮出题方三次评测为 22/22、29/29、39/42。按反馈在临时知识库复现后，三道题所需的条款均从前五缺失提升到首位。独立复查又补上了无版本链未来制度的生效日过滤，避免它在指定过去月份或“现在”时提前返回。出题方未提供第三份数据，最终成绩待复测。[调试过程与前五对照](DEBUG_LOG.md#round-two) · [专项测试](starter/tests/test_policy_versions.py)
 
-服务修复提交 `2ff6f6a` 复跑公开评测 **22/22**，服务与评测器完整复跑通过 **987 项测试及 36 个子测试**。[公开逐题报告](docs/verification/round2/official/report.md) · [全仓输出](docs/verification/round2/pytest.txt) · [首次运行的连接重置与复跑情况](VERIFICATION.md)
+服务提交 `b951dad` 在干净副本上完成公开评测 **22/22**，全仓 **1,010 项测试及 36 个子测试通过**。其中版本专项 76 项，覆盖直接检索、问答引用和跨月发布的回顾资料。[三题前五与引用](docs/verification/round2/acceptance.json) · [公开逐题报告](docs/verification/round2/official/report.md) · [全仓输出](docs/verification/round2/pytest.txt)
 
 ## 启动服务
 
@@ -76,7 +76,7 @@ python -m kbqa.rebuild
 从根目录运行以下命令可以复现换版检查。第三版退款政策由测试在临时目录构造，原始文档保持不变。
 
 ```sh
-python -m pytest -q starter/tests/test_policy_versions.py
+python -m pytest -q starter/tests/test_policy_versions.py starter/tests/test_policy_acceptance.py
 python docs/verification/verify_policy_dates.py starter/var/policy-dates.json
 ```
 

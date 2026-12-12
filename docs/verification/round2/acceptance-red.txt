@@ -1,0 +1,14 @@
+FFFFF.FF...FFFF.....................................................     [100%]
+=========================== short test summary info ===========================
+FAILED starter/tests/test_policy_acceptance.py::test_feedback_summary_can_be_published_after_reporting_month
+FAILED starter/tests/test_policy_acceptance.py::test_only_published_retrospectives_for_that_period_are_eligible[参考资料]
+FAILED starter/tests/test_policy_acceptance.py::test_only_published_retrospectives_for_that_period_are_eligible[月报]
+FAILED starter/tests/test_policy_acceptance.py::test_only_published_retrospectives_for_that_period_are_eligible[周报]
+FAILED starter/tests/test_policy_acceptance.py::test_historical_language_cannot_authorize_future_versions
+FAILED starter/tests/test_policy_acceptance.py::test_chat_and_retrieval_agree_on_clause[2026年6月初外卖订单多久内可以退款-KB-012]
+FAILED starter/tests/test_policy_acceptance.py::test_chat_and_retrieval_agree_on_clause[6月15日前外卖订单多久内可以退款-KB-012]
+FAILED starter/tests/test_policy_acceptance.py::test_chat_and_retrieval_agree_on_clause[2026年6月的时候充500送多少-KB-010]
+FAILED starter/tests/test_policy_acceptance.py::test_chat_and_retrieval_agree_on_clause[今年7月之前充500送多少-KB-010]
+FAILED starter/tests/test_policy_acceptance.py::test_chat_and_retrieval_agree_on_clause[2026年6月30日充500送多少-KB-010]
+FAILED starter/tests/test_policy_acceptance.py::test_chat_and_retrieval_agree_on_clause[今年7月1日充500送多少-KB-011]
+11 failed, 57 passed, 1 warning in 2.77s
