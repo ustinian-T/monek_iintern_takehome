@@ -1,0 +1,150 @@
+[
+  {
+    "query": "2026年5月的时候外卖订单的退款期限是多久",
+    "today": "2026-09-01",
+    "kb_docs": 35,
+    "expected": "KB-012",
+    "clause_rank": 1,
+    "top5": [
+      {
+        "chunk_id": "KB-012#2",
+        "score": 144.9441,
+        "padded": false
+      },
+      {
+        "chunk_id": "KB-061#1",
+        "score": 51.8743,
+        "padded": false
+      },
+      {
+        "chunk_id": "KB-012#5",
+        "score": 51.5825,
+        "padded": false
+      },
+      {
+        "chunk_id": "KB-029#8",
+        "score": 45.8201,
+        "padded": false
+      },
+      {
+        "chunk_id": "KB-022#3",
+        "score": 39.617,
+        "padded": false
+      }
+    ],
+    "filtered": [
+      {
+        "doc_id": "KB-013",
+        "reason": "该版本自 2026-06-15 起才生效，晚于问题所指的 2026-05-31"
+      }
+    ],
+    "manual_as_of": "2026-05-31",
+    "manual_top5": [
+      "KB-012#2",
+      "KB-061#1",
+      "KB-012#5",
+      "KB-029#8",
+      "KB-022#3"
+    ]
+  },
+  {
+    "query": "2026年6月的时候充500送多少",
+    "today": "2026-09-01",
+    "kb_docs": 35,
+    "expected": "KB-010",
+    "clause_rank": 1,
+    "top5": [
+      {
+        "chunk_id": "KB-010#3",
+        "score": 101.5866,
+        "padded": false
+      },
+      {
+        "chunk_id": "KB-050#2",
+        "score": 81.2693,
+        "padded": false
+      },
+      {
+        "chunk_id": "KB-010#4",
+        "score": 51.1917,
+        "padded": false
+      },
+      {
+        "chunk_id": "KB-023#2",
+        "score": 24.9765,
+        "padded": false
+      },
+      {
+        "chunk_id": "KB-051#3",
+        "score": 23.2015,
+        "padded": false
+      }
+    ],
+    "filtered": [
+      {
+        "doc_id": "KB-011",
+        "reason": "该版本自 2026-07-01 起才生效，晚于问题所指的 2026-06-30"
+      }
+    ],
+    "manual_as_of": "2026-06-30",
+    "manual_top5": [
+      "KB-050#2",
+      "KB-023#2",
+      "KB-051#3",
+      "KB-050#3",
+      "KB-010#3"
+    ]
+  },
+  {
+    "query": "今年7月的时候外卖订单多久内可以退款",
+    "today": "2026-09-01",
+    "kb_docs": 36,
+    "expected": "KB-013",
+    "clause_rank": 1,
+    "top5": [
+      {
+        "chunk_id": "KB-013#2",
+        "score": 106.1866,
+        "padded": false
+      },
+      {
+        "chunk_id": "KB-022#3",
+        "score": 45.2042,
+        "padded": false
+      },
+      {
+        "chunk_id": "KB-061#3",
+        "score": 35.5684,
+        "padded": false
+      },
+      {
+        "chunk_id": "KB-013#4",
+        "score": 28.615,
+        "padded": false
+      },
+      {
+        "chunk_id": "KB-011#5",
+        "score": 24.6441,
+        "padded": false
+      }
+    ],
+    "filtered": [
+      {
+        "doc_id": "KB-012",
+        "reason": "该版本自 2026-06-15 起已被 KB-013 取代"
+      },
+      {
+        "doc_id": "KB-071",
+        "reason": "该版本自 2026-08-01 起才生效，晚于问题所指的 2026-07-31"
+      }
+    ],
+    "manual_as_of": "2026-07-31",
+    "manual_top5": [
+      "KB-013#2",
+      "KB-022#3",
+      "KB-061#3",
+      "KB-013#4",
+      "KB-011#5"
+    ]
+  }
+]

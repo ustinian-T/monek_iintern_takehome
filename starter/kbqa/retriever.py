@@ -13,7 +13,7 @@ from .evidence import Evidence, rerank
 from .index import BM25Index, load_index
 from .loader import ARCHIVED, RETIRED
 from .sanitize import sanitize
-from .timeparse import policy_date
+from .timeparse import policy_context
 from .tokenizer import content_tokens, normalise, tokenize
 
 ALIAS_WEIGHT = 0.6
@@ -178,6 +178,16 @@ class Retriever:
             weights[token] = weights.get(token, 0.0) + weight
         return weights
 
+    def _score_query(
+        self, query: str, allowed: set[int], concepts: dict[int, float]
+    ) -> dict[int, float]:
+        scores = self.index.score_terms(self._weights(query), allowed)
+        for position, score in concepts.items():
+            scores[position] = scores.get(position, 0.0) + score
+        return rerank(
+            query, self.index.chunks, self._evidence, allowed, scores, self.index.aliases.source_docs
+        )
+
     def _concept_scores(
         self, query: str, allowed: set[int]
     ) -> tuple[dict[int, float], list[str]]:
@@ -259,7 +269,12 @@ class Retriever:
     ) -> SearchResult:
         # 公开检索不经过问答规划器。必须在构造 allowed 之前定时点，
         # 否则当时有效的旧版连打分机会都没有。调用方给定的日期优先。
-        point = policy_date(normalise(query), self.today) if as_of is None else None
+        point, topic = None, query
+        if as_of is None:
+            point, topic = policy_context(normalise(query), self.today)
+        if historical is None:
+            # 仅在两个入口都没有指定时点时，“当时的规定”才表示不限日期的旧版查询。
+            historical = as_of is None and point is None and wants_historical(query)
         as_of = as_of or point or self.today
         if point and year is None:
             # “去年”已由日历解析过，不能再从查询时点减一年。
@@ -273,9 +288,6 @@ class Retriever:
             # A comparison needs both years. Do not suppress either side.
             if len(years) == 1:
                 year = years.pop()
-        if historical is None:
-            # 没有指定时点的旧版请求才放宽过滤，避免“当时的规定”放进未来版本。
-            historical = point is None and wants_historical(query)
         allowed: set[int] = set()
         filtered: list[dict] = []
         excluded: set[str] = set()
@@ -288,13 +300,18 @@ class Retriever:
             if chunk.doc_id not in excluded:
                 allowed.add(position)
 
-        scores = self.index.score_terms(self._weights(query), allowed)
         concepts, expansions = self._concept_scores(query, allowed)
-        for position, score in concepts.items():
-            scores[position] = scores.get(position, 0.0) + score
-        scores = rerank(
-            query, self.index.chunks, self._evidence, allowed, scores, self.index.aliases.source_docs
-        )
+        scores = self._score_query(query, allowed, concepts)
+        # 同名通知靠日期区分，制度则靠日期选版。保留所有原句分数，
+        # 仅给版本链中的片段再按业务主题打分，防止周报靠重复年月盖过条款。
+        if point and topic and self._in_chain and scores:
+            topical = self._score_query(topic, allowed, concepts)
+            if topical:
+                # 两次查询词数不同，按最高分对齐尺度。取大值避免相同词命中两次累加。
+                scale = max(scores.values()) / max(topical.values())
+                for pos, value in topical.items():
+                    if self.index.chunks[pos].doc_id in self._in_chain:
+                        scores[pos] = max(scores.get(pos, 0), value * scale)
         best_of_doc: dict[str, float] = {}
         for position, score in scores.items():
             doc_id = self.index.chunks[position].doc_id

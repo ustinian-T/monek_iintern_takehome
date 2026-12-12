@@ -1,0 +1,12 @@
+..........................................FFFF.FFFFF                     [100%]
+=========================== short test summary info ===========================
+FAILED starter/tests/test_policy_versions.py::test_switch_wording[2026年6月初外卖订单多久内可以退款-KB-012]
+FAILED starter/tests/test_policy_versions.py::test_switch_wording[2026年6月上旬外卖订单多久内可以退款-KB-012]
+FAILED starter/tests/test_policy_versions.py::test_switch_wording[2026年6月15日前外卖订单多久内可以退款-KB-012]
+FAILED starter/tests/test_policy_versions.py::test_switch_wording[今年7月之前充500送多少-KB-010]
+FAILED starter/tests/test_policy_versions.py::test_switch_wording[今年8月之前外卖订单多久内可以退款-KB-013]
+FAILED starter/tests/test_policy_versions.py::test_switch_wording[2026年5月的外卖退单期限多久-KB-012]
+FAILED starter/tests/test_policy_versions.py::test_switch_wording[2026年7月1日的时候外卖多久能退-KB-013]
+FAILED starter/tests/test_policy_versions.py::test_explicit_as_of_with_historical_language
+FAILED starter/tests/test_policy_versions.py::test_exact_event_with_similarly_named_policy
+9 failed, 43 passed, 1 warning in 1.84s

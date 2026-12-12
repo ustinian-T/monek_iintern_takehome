@@ -432,13 +432,26 @@ _POLICY_DATE = re.compile(
 )
 
 
-def policy_date(text: str, today: date) -> Optional[date]:
-    """仅推断单一时点。多个日期没有唯一适用版本，不能擅自选最后一个。"""
+def policy_context(text: str, today: date) -> tuple[date | None, str]:
+    """返回单一判定时点和去掉时间状语的主题。多个日期不能擅自选最后一个。"""
     matches = _POLICY_DATE.finditer(text)
     point = next(matches, None)
     if not point or next(matches, None):
-        return None
+        return None, text
     spec = parse_time(point[0], today)
     if spec.unresolved or len(spec.windows) != 1:
-        return None
-    return spec.as_of
+        return None, text
+    suffix = text[point.end() :].lstrip()
+    start, end = map(date.fromisoformat, spec.windows[0])
+    # “切换日之前”不包含当天。月初指月首，整月及上中下旬按各段末日判定。
+    boundary = re.match(r"(?:之前|以前|前(?!台)|初|上旬|中旬|下旬|末|底)", suffix)
+    if boundary:
+        label = boundary[0]
+        if label.endswith("前"):
+            end = start - timedelta(days=1)
+        elif start != end:
+            end = start.replace(day={"初": 1, "上旬": 10, "中旬": 20}.get(label, end.day))
+        suffix = suffix[boundary.end() :]
+    # “的时候”与周报措辞重合。只移除日期后缀，保留其余金额、商品名和门店编号。
+    suffix = re.sub(r"^\s*(?:的时候|那时候|那时|当时)", "", suffix)
+    return min(end, today), (text[: point.start()] + " " + suffix).strip()
