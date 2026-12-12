@@ -197,6 +197,28 @@ def test_explicit_date_wins(deposits):
     assert [hit.doc_id for hit in result.ranked] == ["KB-842"]
 
 
+def test_unlinked_future_policy_is_not_returned(tmp_path):
+    # 独立制度也可能只有生效日而没有 superseded_by，不能因此提前入库。
+    kb = make_kb(
+        tmp_path / "kb",
+        {
+            "KB-901.md": (
+                "---\ntitle: 独立退款制度\nstatus: 现行\n"
+                "effective_from: 2026-01-01\n---\n独立退款制度七天内退款。"
+            ),
+            "KB-902.md": (
+                "---\ntitle: 独立退款制度未来版\nstatus: 现行\n"
+                "effective_from: 2027-01-01\n---\n独立退款制度二十四小时内退款。"
+            ),
+        },
+    )
+    retriever = build_retriever(kb, tmp_path / "index.json", date(2026, 9, 1))
+    for query in ("2026年5月独立退款制度怎么退款", "现在独立退款制度怎么退款"):
+        result = retriever.search(query, fill_from_index=True)
+        assert {hit.doc_id for hit in result.ranked} == {"KB-901"}
+        assert any(item["doc_id"] == "KB-902" for item in result.filtered)
+
+
 def test_undated_older_rules_remain_searchable(deposits):
     result = deposits.search("以前的周转箱押金规定")
     assert {"KB-842", "KB-805"} <= {hit.doc_id for hit in result.ranked}
